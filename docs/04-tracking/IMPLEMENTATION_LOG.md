@@ -19,3 +19,12 @@
 - **Requirements addressed:** `NFR-005`, `SEC-007`, `SEC-008`.
 - **Tests performed:** `ruff check .` (0 errors) and `pytest` (`2 passed` in `tests/unit/test_health.py`).
 - **Remaining:** Begin Phase 2 (`TASK-003` – `TASK-006`: Metadata DB, Read-Only Target DB engine, `/sources`, and Saffron Bank schema verification).
+
+---
+
+### [2026-12-12] Phase 2: Database Integration (`TASK-003`, `TASK-004`, `TASK-005`)
+- **What was done:** Implemented Metadata DB ORM models (8 tables) and engine/session lifecycle (`metadata_models.py`, `metadata_engine.py`). Implemented strict read-only Target DB engine (`target_engine.py` using `PRAGMA query_only = ON` for SQLite and `READ ONLY` session mode for PostgreSQL). Implemented `/api/v1/sources` listing and connectivity testing (`schemas/sources.py`, `repositories/sources_repo.py`, `api/v1/sources.py`).
+- **Files modified/created:** `backend/app/db/metadata_models.py`, `backend/app/db/metadata_engine.py`, `backend/app/db/target_engine.py`, `backend/app/db/repositories/sources_repo.py`, `backend/app/schemas/sources.py`, `backend/app/api/v1/sources.py`, `backend/app/main.py`, `tests/integration/test_database_integration.py`, `TASK_BREAKDOWN.md`, `PROJECT_TRACKER.md`, `TEST_PLAN_AND_RESULTS.md`.
+- **Requirements addressed:** `FR-001`, `FR-010`, `SEC-002`, `SEC-007`.
+- **Tests performed:** `ruff check .` (0 errors) and `pytest` (`5 passed` total: 2 unit + 3 integration tests verifying 8 metadata tables, SQLite read-only write-blocking, and `/api/v1/sources` endpoints).
+- **Remaining:** `TASK-006` is `BLOCKED` until `data/saffron_bank.db` is placed locally. Ready to proceed to Phase 3 (`TASK-007` – `TASK-009`: Schema Scanner & Deterministic Classifier).

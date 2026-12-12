@@ -1,0 +1,55 @@
+"""API router for target data source listing and connectivity testing."""
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+
+from backend.app.db.metadata_engine import get_metadata_db
+from backend.app.db.repositories.sources_repo import get_source_by_id, list_sources
+from backend.app.db.target_engine import resolve_source_url, test_target_connection
+from backend.app.schemas.sources import DataSourceRead, DataSourceTestResult
+
+router = APIRouter(prefix="/api/v1/sources", tags=["sources"])
+
+
+@router.get("", response_model=list[DataSourceRead])
+def get_sources(db: Session = Depends(get_metadata_db)) -> list[DataSourceRead]:
+    """List all configured target data sources (secrets omitted)."""
+    # TODO(TASK-011): enforce admin role dependency
+    return [DataSourceRead.model_validate(src) for src in list_sources(db)]
+
+
+@router.post("/{source_id}/test", response_model=DataSourceTestResult)
+def test_source_connection(
+    source_id: int,
+    db: Session = Depends(get_metadata_db),
+) -> DataSourceTestResult:
+    """Test read-only connectivity to the specified target data source."""
+    # TODO(TASK-011): enforce admin role dependency
+    source = get_source_by_id(db, source_id)
+    if source is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Data source not found.",
+        )
+
+    try:
+        url = resolve_source_url(source.secret_reference)
+    except ValueError as exc:
+        return DataSourceTestResult(
+            source_id=source.id,
+            ok=False,
+            dialect=source.dialect,
+            table_count=0,
+            tables=[],
+            error=str(exc),
+        )
+
+    result = test_target_connection(url)
+    return DataSourceTestResult(
+        source_id=source.id,
+        ok=result.ok,
+        dialect=result.dialect,
+        table_count=result.table_count,
+        tables=result.tables,
+        error=result.error,
+    )

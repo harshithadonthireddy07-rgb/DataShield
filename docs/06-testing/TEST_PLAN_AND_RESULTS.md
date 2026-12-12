@@ -16,7 +16,7 @@
 
 | Test ID | Related Req | Scenario | Expected Result | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **TC-001** | FR-001 | Connect & test read-only SQLite target | Returns `200 OK`; write attempt fails | NOT RUN |
+| **TC-001** | FR-001 | Connect & test read-only SQLite target | Returns `200 OK`; write attempt fails | PASS (temp SQLite DB, 2026-12-12) |
 | **TC-002** | FR-002, NFR-002 | Run bounded scan on 9 tables (~129k rows) | Completes < 5s; schema fingerprint saved | NOT RUN |
 | **TC-003** | FR-003 | Classify labelled reference columns | >= 90% precision & recall on `PII_HIGH` / `FINANCIAL_CONFIDENTIAL` | NOT RUN |
 | **TC-004** | FR-004, SEC-003 | Query unreviewed column before Admin approval | Rejected with `403` (`DENY` default) | NOT RUN |

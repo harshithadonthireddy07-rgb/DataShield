@@ -1,15 +1,15 @@
 # Project Tracker — DataShield
 
 **Last Updated:** 2026-12-12  
-**Current Phase:** Phase 2 — Database Integration (Phase 1 Complete)  
-**Upcoming Milestone:** M1 — Foundation & Vertical Slice
+**Current Phase:** Phase 3 — Schema Discovery & Classification (Phase 2 core complete; TASK-006 blocked on local dataset)  
+**Upcoming Milestone:** M2 — Discovery & Classification
 
 ## Summary Metrics
 - **Total Tasks:** 29 (`TASK-001` – `TASK-029`)
-- **Completed:** 2
+- **Completed:** 5
 - **In Progress:** 0
-- **Not Started:** 27
-- **Blocked:** 0
+- **Not Started:** 23
+- **Blocked:** 1 (`TASK-006`: waiting for `data/saffron_bank.db`)
 - **On Hold:** 0
 
 ## Phase Progress
@@ -17,7 +17,7 @@
 | Phase | Tasks | Completed | In Progress | Not Started | Blocked |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | P1: Foundation & Setup | TASK-001 – TASK-002 | 2 | 0 | 0 | 0 |
-| P2: Database Integration | TASK-003 – TASK-006 | 0 | 0 | 4 | 0 |
+| P2: Database Integration | TASK-003 – TASK-006 | 3 | 0 | 0 | 1 |
 | P3: Discovery & Classification | TASK-007 – TASK-009 | 0 | 0 | 3 | 0 |
 | P4: Identity, RBAC & Policy | TASK-010 – TASK-013 | 0 | 0 | 4 | 0 |
 | P5: Masking Engine | TASK-014 – TASK-015 | 0 | 0 | 2 | 0 |
