@@ -1,0 +1,28 @@
+# Python environments & bytecode
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets & local config
+.env
+.env.*
+!.env.example
+
+# Local datasets & SQLite databases (never commit synthetic/local DBs)
+data/*
+!data/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs & OS artifacts
+logs/
+*.log
+.DS_Store
+Thumbs.db

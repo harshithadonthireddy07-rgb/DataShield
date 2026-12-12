@@ -6,8 +6,8 @@
 
 | Task ID | Phase | Functional Area | Description | Priority | Dependencies | Status | Owner | Acceptance Criteria |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **TASK-001** | P1 | DevOps / Deployment | Initialize folder structure, `.gitignore` (ignoring `data/`, `.env`, `.venv`), `.env.example`, `requirements.txt`, `ruff` & `pytest` config. | P0 | None | NOT STARTED | UNASSIGNED | Fresh clone installs cleanly in `.venv`; `pytest` and `ruff` run with 0 errors. |
-| **TASK-002** | P1 | Backend Development | Create FastAPI `main.py`, `core/config.py`, `core/logging.py` (no PII), and `GET /health`. | P0 | TASK-001 | NOT STARTED | UNASSIGNED | `uvicorn` starts; `GET /health` returns `200 OK`. |
+| **TASK-001** | P1 | DevOps / Deployment | Initialize folder structure, `.gitignore` (ignoring `data/`, `.env`, `.venv`), `.env.example`, `requirements.txt`, `ruff` & `pytest` config. | P0 | None | COMPLETED | UNASSIGNED | Fresh clone installs cleanly in `.venv`; `pytest` and `ruff` run with 0 errors. |
+| **TASK-002** | P1 | Backend Development | Create FastAPI `main.py`, `core/config.py`, `core/logging.py` (no PII), and `GET /health`. | P0 | TASK-001 | COMPLETED | UNASSIGNED | `uvicorn` starts; `GET /health` returns `200 OK`. |
 | **TASK-003** | P2 | Database Integration | Implement `metadata_engine.py` and `metadata_models.py` for all 8 metadata tables. | P0 | TASK-002 | NOT STARTED | UNASSIGNED | Metadata DB initializes cleanly in SQLite without touching target DB. |
 | **TASK-004** | P2 | Database Integration | Implement `target_engine.py` with read-only SQLite connection (`?mode=ro` / read-only pragma) and connection test. | P0 | TASK-002 | NOT STARTED | UNASSIGNED | `POST /api/v1/sources/{id}/test` confirms read-only connectivity; write attempts fail at DB layer. |
 | **TASK-005** | P2 | Backend Development | Implement `/api/v1/sources` endpoints and seed script for local Saffron Bank SQLite source. | P1 | TASK-003, TASK-004 | NOT STARTED | UNASSIGNED | Configured SQLite source is listed and testable via API. |
