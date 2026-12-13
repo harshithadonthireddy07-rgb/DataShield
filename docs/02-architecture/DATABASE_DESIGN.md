@@ -87,6 +87,17 @@ erDiagram
     }
 ```
 
-## 3. Target Database (Saffron Bank — Pending Local Verification)
-- **Known from Official Brief & Design Doc:** 9 synthetic tables (`branches`, `customers`, `KYC records`, `international customers`, `accounts`, `cards`, `transactions` [~100k rows], `support tickets`, `loan applications`).
-- **Verification Plan:** Exact table names, column names, types, and foreign keys will be documented after inspecting the supplied SQLite file in `data/` during Phase 2.
+## 3. Target Database (Saffron Bank — Verified `data/saffron_bank.db`)
+Verified on **2026-12-13** via read-only inspection (`scripts/inspect_saffron_schema.py`): **9 tables, 129,260 total rows**.
+
+| Table | Rows | Columns | Notable Sensitive / Challenging Fields |
+| :--- | ---: | ---: | :--- |
+| `accounts` | 8,000 | 14 | `account_no`, `customer_id`, `ifsc`, `curr_bal`, `nominee_nm`, `od_limit_inr`, `extra_info` |
+| `branches` | 60 | 11 | `branch_code`, `ifsc`, `branch_phone`, `branch_email`, `addr` |
+| `cards` | 6,000 | 14 | Uppercase columns: `CARD_NO`, `NAME_ON_CARD`, `EXP_MM`, `EXP_YYYY`, `CREDIT_LIMIT`, `OUTSTANDING_AMT` |
+| `customers` | 5,000 | 20 | `customer_id`, `cust_nm`, `dob_dt`, `mob_no`, `emailid`, `addr_line1`, `addr_line2`, `pita_nm`, `alt_mob` |
+| `international_customers` | 300 | 12 | `customer_id`, `ssn`, `us_addr`, `us_phone`, `us_zip`, `tin_country` |
+| `kyc_records` | 5,400 | 11 | `kyc_id`, `customer_id`, `pan_no`, `aadhaar_no`, `kyc_meta` |
+| `loan_applications` | 1,500 | 15 | `amt_requested_inr`, `declared_income_inr`, `sanctioned_amt_inr`, `credit_score`, `col_7` (generic name), `remarks` |
+| `support_tickets` | 3,000 | 11 | `ticket_id`, `customer_id`, `ticket_text`, `notes` (free-text) |
+| `transactions` | 100,000 | 12 | `txn_id`, `account_no`, `amount_inr`, `counterparty`, `narration`, `bal_after` |

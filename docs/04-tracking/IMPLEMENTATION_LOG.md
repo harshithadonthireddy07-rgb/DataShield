@@ -28,3 +28,12 @@
 - **Requirements addressed:** `FR-001`, `FR-010`, `SEC-002`, `SEC-007`.
 - **Tests performed:** `ruff check .` (0 errors) and `pytest` (`5 passed` total: 2 unit + 3 integration tests verifying 8 metadata tables, SQLite read-only write-blocking, and `/api/v1/sources` endpoints).
 - **Remaining:** `TASK-006` is `BLOCKED` until `data/saffron_bank.db` is placed locally. Ready to proceed to Phase 3 (`TASK-007` – `TASK-009`: Schema Scanner & Deterministic Classifier).
+
+---
+
+### [2026-12-13] Phase 2 Unblocked: Saffron Bank Schema Verification (`TASK-006`)
+- **What was done:** Added `scripts/inspect_saffron_schema.py` and verified all 9 tables (129,260 total rows) and column definitions in `data/saffron_bank.db` via read-only connection. Updated `DATABASE_DESIGN.md` with the verified schema table.
+- **Files modified/created:** `scripts/inspect_saffron_schema.py`, `docs/02-architecture/DATABASE_DESIGN.md`, `TASK_BREAKDOWN.md`, `PROJECT_TRACKER.md`.
+- **Requirements addressed:** `FR-001`, `FR-002`.
+- **Tests performed:** `scripts/inspect_saffron_schema.py` exited 0; verified 9 tables and 129,260 rows.
+- **Remaining:** Begin Phase 3 (`TASK-007` – `TASK-009`: Schema Scanner & Deterministic Classifier).
