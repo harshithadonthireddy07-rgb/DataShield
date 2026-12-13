@@ -4,9 +4,13 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from backend.app.db.metadata_engine import get_metadata_db
+from backend.app.db.repositories.discovery_repo import complete_scan_run, create_scan_run
 from backend.app.db.repositories.sources_repo import get_source_by_id, list_sources
 from backend.app.db.target_engine import resolve_source_url, test_target_connection
+from backend.app.schemas.discovery import ScanRunSummary
 from backend.app.schemas.sources import DataSourceRead, DataSourceTestResult
+from backend.app.services.classifier import classify_column
+from backend.app.services.schema_scanner import scan_target_schema
 
 router = APIRouter(prefix="/api/v1/sources", tags=["sources"])
 
@@ -52,4 +56,48 @@ def test_source_connection(
         table_count=result.table_count,
         tables=result.tables,
         error=result.error,
+    )
+
+
+@router.post("/{source_id}/scan", response_model=ScanRunSummary)
+def scan_source(
+    source_id: int,
+    db: Session = Depends(get_metadata_db),
+) -> ScanRunSummary:
+    """Run bounded schema discovery and deterministic classification on a target source."""
+    # TODO(TASK-011): enforce admin role dependency
+    source = get_source_by_id(db, source_id)
+    if source is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Data source not found.",
+        )
+
+    try:
+        url = resolve_source_url(source.secret_reference)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
+
+    scan_run = create_scan_run(db, source.id)
+    scan_output = scan_target_schema(url)
+    classifications = [classify_column(col) for col in scan_output.columns]
+    completed = complete_scan_run(
+        db=db,
+        scan=scan_run,
+        schema_fingerprint=scan_output.schema_fingerprint,
+        classifications=classifications,
+    )
+    needs_review_count = sum(1 for item in classifications if item.needs_review)
+
+    return ScanRunSummary(
+        scan_id=completed.id,
+        source_id=source.id,
+        status=completed.status,
+        schema_fingerprint=completed.schema_fingerprint,
+        tables_scanned=scan_output.table_count,
+        columns_classified=len(classifications),
+        needs_review_count=needs_review_count,
     )

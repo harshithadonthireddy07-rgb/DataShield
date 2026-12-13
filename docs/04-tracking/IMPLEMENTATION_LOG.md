@@ -37,3 +37,12 @@
 - **Requirements addressed:** `FR-001`, `FR-002`.
 - **Tests performed:** `scripts/inspect_saffron_schema.py` exited 0; verified 9 tables and 129,260 rows.
 - **Remaining:** Begin Phase 3 (`TASK-007` – `TASK-009`: Schema Scanner & Deterministic Classifier).
+
+---
+
+### [2026-12-13] Phase 3: Schema Discovery & Classification (`TASK-007`, `TASK-008`, `TASK-009`)
+- **What was done:** Implemented bounded read-only schema scanner with SHA-256 fingerprinting (`schema_scanner.py`), deterministic rule-based classifier for `PII_HIGH` and `FINANCIAL_CONFIDENTIAL` (`classifier.py`), and scan/review API endpoints (`POST /api/v1/sources/{id}/scan`, `GET /api/v1/scans/{id}`, `PATCH /api/v1/classifications/{id}`).
+- **Files modified/created:** `backend/app/services/schema_scanner.py`, `backend/app/services/classifier.py`, `backend/app/schemas/discovery.py`, `backend/app/db/repositories/discovery_repo.py`, `backend/app/api/v1/discovery.py`, `backend/app/api/v1/classifications.py`, `backend/app/api/v1/sources.py`, `backend/app/main.py`, `tests/unit/test_classifier.py`, `tests/integration/test_discovery_api.py`, `TASK_BREAKDOWN.md`, `PROJECT_TRACKER.md`, `TEST_PLAN_AND_RESULTS.md`.
+- **Requirements addressed:** `FR-002`, `FR-003`, `FR-004`, `NFR-002`.
+- **Tests performed:** `ruff check .` (0 errors) and `pytest -v` (`11 passed` in 2.24s, including bounded scan of all 9 tables in `data/saffron_bank.db`).
+- **Remaining:** Begin Phase 4 (`TASK-010` – `TASK-013`: Auth, Server-Side RBAC, and Deny-Wins Policy Engine).

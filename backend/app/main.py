@@ -3,6 +3,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.app.api.v1.classifications import router as classifications_router
+from backend.app.api.v1.discovery import router as discovery_router
 from backend.app.api.v1.sources import router as sources_router
 from backend.app.core.config import get_settings
 from backend.app.core.logging import configure_logging
@@ -29,6 +31,8 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(sources_router)
+    app.include_router(discovery_router)
+    app.include_router(classifications_router)
     init_metadata_db()
 
     @app.get("/health", tags=["operational"])

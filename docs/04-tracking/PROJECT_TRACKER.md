@@ -1,14 +1,14 @@
 # Project Tracker — DataShield
 
 **Last Updated:** 2026-12-12  
-**Current Phase:** Phase 3 — Schema Discovery & Classification (Phase 2 Complete)  
-**Upcoming Milestone:** M2 — Discovery & Classification
+**Current Phase:** Phase 4 — Identity, RBAC & Policy Engine (Phase 3 Complete)  
+**Upcoming Milestone:** M3 — Core Security Gateway
 
 ## Summary Metrics
 - **Total Tasks:** 29 (`TASK-001` – `TASK-029`)
-- **Completed:** 6
+- **Completed:** 9
 - **In Progress:** 0
-- **Not Started:** 23
+- **Not Started:** 20
 - **Blocked:** 0
 - **On Hold:** 0
 
@@ -18,7 +18,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | P1: Foundation & Setup | TASK-001 – TASK-002 | 2 | 0 | 0 | 0 |
 | P2: Database Integration | TASK-003 – TASK-006 | 4 | 0 | 0 | 0 |
-| P3: Discovery & Classification | TASK-007 – TASK-009 | 0 | 0 | 3 | 0 |
+| P3: Discovery & Classification | TASK-007 – TASK-009 | 3 | 0 | 0 | 0 |
 | P4: Identity, RBAC & Policy | TASK-010 – TASK-013 | 0 | 0 | 4 | 0 |
 | P5: Masking Engine | TASK-014 – TASK-015 | 0 | 0 | 2 | 0 |
 | P6: Secure Query Gateway | TASK-016 – TASK-018 | 0 | 0 | 3 | 0 |
