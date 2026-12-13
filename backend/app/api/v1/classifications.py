@@ -3,7 +3,9 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from backend.app.api.v1.auth import require_roles
 from backend.app.db.metadata_engine import get_metadata_db
+from backend.app.db.metadata_models import User
 from backend.app.db.repositories.discovery_repo import (
     get_classification_by_id,
     update_classification_review,
@@ -18,9 +20,10 @@ def review_classification(
     classification_id: int,
     payload: ClassificationReviewUpdate,
     db: Session = Depends(get_metadata_db),
+    admin_user: User = Depends(require_roles("admin")),
 ) -> ColumnClassificationRead:
     """Approve or override a proposed column classification tag."""
-    # TODO(TASK-011): enforce admin role dependency & audit change
+    # TODO(TASK-019): emit audit event on classification override/approval
     record = get_classification_by_id(db, classification_id)
     if record is None:
         raise HTTPException(
@@ -33,6 +36,6 @@ def review_classification(
         record=record,
         approved_tag=payload.approved_tag,
         review_status=payload.review_status,
-        reviewed_by=payload.reviewed_by,
+        reviewed_by=admin_user.username,
     )
     return ColumnClassificationRead.model_validate(updated)

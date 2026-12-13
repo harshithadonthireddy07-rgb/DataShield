@@ -3,7 +3,9 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from backend.app.api.v1.auth import require_roles
 from backend.app.db.metadata_engine import get_metadata_db
+from backend.app.db.metadata_models import User
 from backend.app.db.repositories.discovery_repo import complete_scan_run, create_scan_run
 from backend.app.db.repositories.sources_repo import get_source_by_id, list_sources
 from backend.app.db.target_engine import resolve_source_url, test_target_connection
@@ -16,9 +18,11 @@ router = APIRouter(prefix="/api/v1/sources", tags=["sources"])
 
 
 @router.get("", response_model=list[DataSourceRead])
-def get_sources(db: Session = Depends(get_metadata_db)) -> list[DataSourceRead]:
+def get_sources(
+    db: Session = Depends(get_metadata_db),
+    _admin: User = Depends(require_roles("admin")),
+) -> list[DataSourceRead]:
     """List all configured target data sources (secrets omitted)."""
-    # TODO(TASK-011): enforce admin role dependency
     return [DataSourceRead.model_validate(src) for src in list_sources(db)]
 
 
@@ -26,9 +30,9 @@ def get_sources(db: Session = Depends(get_metadata_db)) -> list[DataSourceRead]:
 def test_source_connection(
     source_id: int,
     db: Session = Depends(get_metadata_db),
+    _admin: User = Depends(require_roles("admin")),
 ) -> DataSourceTestResult:
     """Test read-only connectivity to the specified target data source."""
-    # TODO(TASK-011): enforce admin role dependency
     source = get_source_by_id(db, source_id)
     if source is None:
         raise HTTPException(
@@ -63,9 +67,9 @@ def test_source_connection(
 def scan_source(
     source_id: int,
     db: Session = Depends(get_metadata_db),
+    _admin: User = Depends(require_roles("admin")),
 ) -> ScanRunSummary:
     """Run bounded schema discovery and deterministic classification on a target source."""
-    # TODO(TASK-011): enforce admin role dependency
     source = get_source_by_id(db, source_id)
     if source is None:
         raise HTTPException(

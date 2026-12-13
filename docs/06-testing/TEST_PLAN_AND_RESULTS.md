@@ -20,9 +20,9 @@
 | **TC-002** | FR-002, NFR-002 | Run bounded scan on 9 tables (~129k rows) | Completes < 5s; schema fingerprint saved | PASS (`data/saffron_bank.db`, 2026-12-13) |
 | **TC-003** | FR-003 | Classify labelled reference columns | >= 90% precision & recall on `PII_HIGH` / `FINANCIAL_CONFIDENTIAL` | PASS (core reference fields, 2026-12-13) |
 | **TC-004** | FR-004, SEC-003 | Query unreviewed column before Admin approval | Rejected with `403` (`DENY` default) | NOT RUN |
-| **TC-005** | FR-005, SEC-006 | Login, verify JWT, send forged `role: admin` header | Forged role ignored; server-side role enforced | NOT RUN |
-| **TC-006** | FR-006 | Non-admin attempts `POST /api/v1/policies` | Rejected with `403 Forbidden` | NOT RUN |
-| **TC-007** | FR-007, SEC-005 | Multi-role user (`support` + `analyst`) queries field | Deny-wins (most restrictive action applied) | NOT RUN |
+| **TC-005** | FR-005, SEC-006 | Login, verify JWT, send forged `role: admin` header | Forged role ignored; server-side role enforced | PASS (2026-12-13) |
+| **TC-006** | FR-006 | Non-admin attempts `POST /api/v1/policies` | Rejected with `403 Forbidden` | PASS (2026-12-13) |
+| **TC-007** | FR-007, SEC-005 | Multi-role user (`support` + `analyst`) queries field | Deny-wins (most restrictive action applied) | PASS (2026-12-13) |
 | **TC-008** | FR-008 | Phone/card/email partial mask + `NULL`/short values | Exact masked format; no crashes on edge cases | NOT RUN |
 | **TC-009** | FR-008 | Numeric `FINANCIAL_CONFIDENTIAL` bucket & round | Values mapped to configured bucket/rounded value | NOT RUN |
 | **TC-010** | FR-009 | Submit `UPDATE`, `; DROP TABLE`, or `SELECT *` | Rejected with `400 Bad Request` | NOT RUN |

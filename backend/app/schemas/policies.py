@@ -1,0 +1,45 @@
+"""Pydantic schemas for role-based masking policy management."""
+
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+PolicyTargetType = Literal["TAG", "COLUMN"]
+PolicyAction = Literal["ALLOW", "MASK", "DENY"]
+MaskingMethod = Literal[
+    "REDACT",
+    "PARTIAL_MASK",
+    "HMAC_PSEUDONYM",
+    "NUMERIC_BUCKET",
+    "NUMERIC_ROUND",
+]
+
+
+class PolicyUpsertRequest(BaseModel):
+    """Request payload to create or update a masking policy."""
+
+    role_name: str
+    target_type: PolicyTargetType
+    target_value: str
+    action: PolicyAction
+    method: MaskingMethod | None = None
+    params: dict[str, Any] = Field(default_factory=dict)
+    priority: int = 100
+    enabled: bool = True
+
+
+class PolicyRead(BaseModel):
+    """Masking policy representation returned by API."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    role_id: int
+    role_name: str
+    target_type: str
+    target_value: str
+    action: str
+    method: str | None
+    params_json: str
+    priority: int
+    enabled: bool

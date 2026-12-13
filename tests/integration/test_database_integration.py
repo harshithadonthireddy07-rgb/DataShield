@@ -10,6 +10,7 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import sessionmaker
 
 from backend.app.db.metadata_engine import create_metadata_engine, get_metadata_db, init_metadata_db
+from backend.app.db.repositories.auth_repo import create_user_with_roles
 from backend.app.db.repositories.sources_repo import ensure_default_sqlite_source
 from backend.app.db.target_engine import create_readonly_target_engine
 from backend.app.main import create_app
@@ -78,6 +79,7 @@ def test_sources_api_list_and_connectivity_test(temp_dbs) -> None:
 
     with TestingSession() as session:
         source = ensure_default_sqlite_source(session)
+        create_user_with_roles(session, "admin_db_test", "AdminPass!123", ["admin"])
         source_id = source.id
 
     app = create_app()
@@ -92,19 +94,26 @@ def test_sources_api_list_and_connectivity_test(temp_dbs) -> None:
     app.dependency_overrides[get_metadata_db] = _override_db
     client = TestClient(app)
 
-    list_resp = client.get("/api/v1/sources")
+    login_resp = client.post(
+        "/api/v1/auth/login",
+        json={"username": "admin_db_test", "password": "AdminPass!123"},
+    )
+    assert login_resp.status_code == 200
+    headers = {"Authorization": f"Bearer {login_resp.json()['access_token']}"}
+
+    list_resp = client.get("/api/v1/sources", headers=headers)
     assert list_resp.status_code == 200
     sources = list_resp.json()
     assert len(sources) == 1
     assert sources[0]["name"] == "saffron_bank_sqlite"
     assert "secret_reference" not in sources[0]
 
-    test_resp = client.post(f"/api/v1/sources/{source_id}/test")
+    test_resp = client.post(f"/api/v1/sources/{source_id}/test", headers=headers)
     assert test_resp.status_code == 200
     payload = test_resp.json()
     assert payload["ok"] is True
     assert payload["dialect"] == "sqlite"
     assert payload["tables"] == ["customers"]
 
-    missing_resp = client.post("/api/v1/sources/9999/test")
+    missing_resp = client.post("/api/v1/sources/9999/test", headers=headers)
     assert missing_resp.status_code == 404

@@ -46,3 +46,12 @@
 - **Requirements addressed:** `FR-002`, `FR-003`, `FR-004`, `NFR-002`.
 - **Tests performed:** `ruff check .` (0 errors) and `pytest -v` (`11 passed` in 2.24s, including bounded scan of all 9 tables in `data/saffron_bank.db`).
 - **Remaining:** Begin Phase 4 (`TASK-010` – `TASK-013`: Auth, Server-Side RBAC, and Deny-Wins Policy Engine).
+
+---
+
+### [2026-12-13] Phase 4: Identity, RBAC & Policy Engine (`TASK-010`, `TASK-011`, `TASK-012`, `TASK-013`)
+- **What was done:** Implemented Argon2id password hashing, JWT creation/verification, and login rate limiting (`core/security.py`); implemented `POST /api/v1/auth/login`, `GET /api/v1/me`, and server-side RBAC dependencies (`api/v1/auth.py`, `repositories/auth_repo.py`, `schemas/auth.py`) and protected admin routes (`sources.py`, `discovery.py`, `classifications.py`); implemented `/api/v1/policies` CRUD (`api/v1/policies.py`, `repositories/policies_repo.py`, `schemas/policies.py`); implemented deterministic deny-wins `policy_engine.py`.
+- **Files modified/created:** `core/security.py`, `schemas/auth.py`, `schemas/policies.py`, `repositories/auth_repo.py`, `repositories/policies_repo.py`, `api/v1/auth.py`, `api/v1/policies.py`, `api/v1/sources.py`, `api/v1/discovery.py`, `api/v1/classifications.py`, `services/policy_engine.py`, `main.py`, `tests/unit/test_policy_engine.py`, `tests/integration/test_auth_and_policies.py`, `tests/integration/test_database_integration.py`, `tests/integration/test_discovery_api.py`, `TASK_BREAKDOWN.md`, `PROJECT_TRACKER.md`, `TEST_PLAN_AND_RESULTS.md`.
+- **Requirements addressed:** `FR-005`, `FR-006`, `FR-007`, `SEC-003`, `SEC-005`, `SEC-006`.
+- **Tests performed:** `ruff check .` (0 errors) and `pytest -v` (`18 passed` in 14.39s).
+- **Remaining:** `TASK-014` & `TASK-015` are assigned to `harshithadonthireddy07-rgb`. Next core work: Phase 6 (`TASK-016` – `TASK-018`: SQLGlot Validator, Column Lineage & Inference Guard, Query Executor).

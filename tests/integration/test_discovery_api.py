@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
 
 from backend.app.db.metadata_engine import create_metadata_engine, get_metadata_db, init_metadata_db
+from backend.app.db.repositories.auth_repo import create_user_with_roles
 from backend.app.db.repositories.sources_repo import ensure_default_sqlite_source
 from backend.app.main import create_app
 from backend.app.services.classifier import classify_column
@@ -40,6 +41,7 @@ def discovery_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
     with TestingSession() as session:
         source = ensure_default_sqlite_source(session)
+        create_user_with_roles(session, "admin_disc_test", "AdminPass!123", ["admin"])
         source_id = source.id
 
     app = create_app()
@@ -52,15 +54,22 @@ def discovery_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
             db.close()
 
     app.dependency_overrides[get_metadata_db] = _override_db
-    yield TestClient(app), source_id
+    client = TestClient(app)
+    login_resp = client.post(
+        "/api/v1/auth/login",
+        json={"username": "admin_disc_test", "password": "AdminPass!123"},
+    )
+    assert login_resp.status_code == 200
+    headers = {"Authorization": f"Bearer {login_resp.json()['access_token']}"}
+    yield client, source_id, headers
     meta_engine.dispose()
 
 
 def test_scan_and_review_workflow(discovery_client) -> None:
     """Admin can trigger a scan, inspect findings, and approve/override a tag."""
-    client, source_id = discovery_client
+    client, source_id, headers = discovery_client
 
-    scan_resp = client.post(f"/api/v1/sources/{source_id}/scan")
+    scan_resp = client.post(f"/api/v1/sources/{source_id}/scan", headers=headers)
     assert scan_resp.status_code == 200
     summary = scan_resp.json()
     assert summary["status"] == "COMPLETED"
@@ -69,7 +78,7 @@ def test_scan_and_review_workflow(discovery_client) -> None:
     assert summary["needs_review_count"] >= 1
 
     scan_id = summary["scan_id"]
-    detail_resp = client.get(f"/api/v1/scans/{scan_id}")
+    detail_resp = client.get(f"/api/v1/scans/{scan_id}", headers=headers)
     assert detail_resp.status_code == 200
     detail = detail_resp.json()
     cols = {c["column_name"]: c for c in detail["classifications"]}
@@ -82,6 +91,7 @@ def test_scan_and_review_workflow(discovery_client) -> None:
     patch_resp = client.patch(
         f"/api/v1/classifications/{col_7_id}",
         json={"approved_tag": "PUBLIC", "review_status": "OVERRIDDEN", "reviewed_by": "admin"},
+        headers=headers,
     )
     assert patch_resp.status_code == 200
     updated = patch_resp.json()
