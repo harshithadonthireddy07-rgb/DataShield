@@ -73,3 +73,12 @@
 - **Requirements addressed:** `FR-012`, `FR-015`, `SEC-003`, `SEC-008`.
 - **Tests performed:** `ruff check .` (0 errors) and `pytest -v` (`40 passed` in 20.14s).
 - **Remaining:** `TASK-018` (`query_executor.py`) once `masking_engine.py` (`TASK-014`–`TASK-015`) is merged, followed by Phase 8 (PostgreSQL parity) and Phase 9 (Streamlit UI).
+
+---
+
+### [2026-12-14] Phase 9: Streamlit Frontend (`TASK-022`, `TASK-023`, `TASK-026`; UI shells for `TASK-024`, `TASK-025`)
+- **What was done:** Built thin HTTP client (`frontend/components/api_client.py`), session/role guard (`frontend/components/auth_guard.py`), login/home entrypoint (`frontend/app.py`), Admin pages (`1_Admin_Dashboard.py`, `2_Data_Sources.py`, `3_Discovery_Review.py`, `4_Role_Policies.py`), `5_Policy_Simulator.py`, `6_Query_Workbench.py`, and `7_Audit_Explorer.py`. Added architectural boundary tests ensuring `frontend/` never imports `sqlalchemy` or `backend.app.db`.
+- **Files modified/created:** `frontend/app.py`, `frontend/components/api_client.py`, `frontend/components/auth_guard.py`, `frontend/pages/1_Admin_Dashboard.py` through `7_Audit_Explorer.py`, `tests/unit/test_frontend_client.py`, `TASK_BREAKDOWN.md`, `PROJECT_TRACKER.md`.
+- **Requirements addressed:** `FR-001`, `FR-004`, `FR-006`, `FR-013`, `FR-014`, `FR-015`, `SEC-001`.
+- **Tests performed:** `ruff check .` (0 errors) and `pytest -v` (`42 passed` in 5.33s).
+- **Remaining:** Wire `POST /api/v1/policies/simulate` (`TASK-024`) and `TASK-018` (`query_executor.py`) once `masking_engine.py` (`TASK-014`–`TASK-015`) is merged, plus Phase 8 (PostgreSQL parity) and Phase 10 (Docker/CI & final validation).
