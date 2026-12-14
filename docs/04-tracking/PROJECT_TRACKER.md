@@ -1,6 +1,6 @@
 # Project Tracker — DataShield
 
-**Last Updated:** 2026-12-12  
+**Last Updated:** 2026-12-14  
 **Current Phase:** Phase 7 Complete (`TASK-018` awaits `masking_engine.py` from `harshithadonthireddy07-rgb`)  
 **Upcoming Milestone:** M3 — Core Security Gateway
 
@@ -23,9 +23,6 @@
 | P5: Masking Engine | TASK-014 – TASK-015 | 0 | 0 | 2 | 0 |
 | P6: Secure Query Gateway | TASK-016 – TASK-018 | 2 | 0 | 1 | 0 |
 | P7: Audit Logging | TASK-019 – TASK-020 | 2 | 0 | 0 | 0 |
-| P5: Masking Engine | TASK-014 – TASK-015 | 0 | 0 | 2 | 0 |
-| P6: Secure Query Gateway | TASK-016 – TASK-018 | 0 | 0 | 3 | 0 |
-| P7: Audit Logging | TASK-019 – TASK-020 | 0 | 0 | 2 | 0 |
 | P8: PostgreSQL Parity | TASK-021 | 0 | 0 | 1 | 0 |
 | P9: Streamlit Frontend | TASK-022 – TASK-026 | 0 | 0 | 5 | 0 |
 | P10: Testing & Demo | TASK-027 – TASK-029 | 0 | 0 | 3 | 0 |
