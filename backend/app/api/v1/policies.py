@@ -8,6 +8,7 @@ from backend.app.db.metadata_engine import get_metadata_db
 from backend.app.db.metadata_models import Role, User
 from backend.app.db.repositories.policies_repo import list_policies, upsert_policy
 from backend.app.schemas.policies import PolicyRead, PolicyUpsertRequest
+from backend.app.services.audit_service import AuditWriteError, record_audit_event
 
 router = APIRouter(prefix="/api/v1/policies", tags=["policies"])
 
@@ -41,10 +42,9 @@ def get_policies(
 def create_or_update_policy(
     payload: PolicyUpsertRequest,
     db: Session = Depends(get_metadata_db),
-    _admin: User = Depends(require_roles("admin")),
+    admin_user: User = Depends(require_roles("admin")),
 ) -> PolicyRead:
     """Create or update a role-based masking policy (Admin only)."""
-    # TODO(TASK-019): emit audit event on policy change
     if payload.action == "MASK" and not payload.method:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -69,6 +69,22 @@ def create_or_update_policy(
         priority=payload.priority,
         enabled=payload.enabled,
     )
+    try:
+        record_audit_event(
+            db,
+            actor=admin_user.username,
+            roles=[r.role_name for r in admin_user.roles],
+            source_name="metadata",
+            query_or_action=f"POLICY_UPSERT:{role.role_name}:{payload.target_type}:{payload.target_value}",
+            tables_columns={"policy_target": [payload.target_value]},
+            decision="ADMIN_POLICY_CHANGE",
+            masking_actions={"action": payload.action, "method": payload.method},
+        )
+    except AuditWriteError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
     return PolicyRead(
         id=policy.id,
         role_id=policy.role_id,

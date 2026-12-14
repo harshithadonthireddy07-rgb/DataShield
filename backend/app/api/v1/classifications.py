@@ -11,6 +11,7 @@ from backend.app.db.repositories.discovery_repo import (
     update_classification_review,
 )
 from backend.app.schemas.discovery import ClassificationReviewUpdate, ColumnClassificationRead
+from backend.app.services.audit_service import AuditWriteError, record_audit_event
 
 router = APIRouter(prefix="/api/v1/classifications", tags=["classifications"])
 
@@ -38,4 +39,23 @@ def review_classification(
         review_status=payload.review_status,
         reviewed_by=admin_user.username,
     )
+    try:
+        record_audit_event(
+            db,
+            actor=admin_user.username,
+            roles=[r.role_name for r in admin_user.roles],
+            source_name=f"source:{record.source_id}",
+            query_or_action=f"CLASSIFICATION_REVIEW:{record.table_name}.{record.column_name}",
+            tables_columns={record.table_name: [record.column_name]},
+            decision="ADMIN_CLASSIFICATION_CHANGE",
+            masking_actions={
+                "approved_tag": payload.approved_tag,
+                "review_status": payload.review_status,
+            },
+        )
+    except AuditWriteError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
     return ColumnClassificationRead.model_validate(updated)

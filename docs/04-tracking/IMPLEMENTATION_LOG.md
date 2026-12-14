@@ -64,3 +64,12 @@
 - **Requirements addressed:** `FR-009`, `SEC-004`, `NFR-003`.
 - **Tests performed:** `ruff check .` (0 errors) and `pytest -v` (`38 passed` in 8.04s, including 20 security tests).
 - **Remaining:** `TASK-018` (`query_executor.py` + `POST /api/v1/queries/execute`) once `masking_engine.py` (`TASK-014`–`TASK-015`) is merged.
+
+---
+
+### [2026-12-14] Phase 7: Audit Logging (`TASK-019`, `TASK-020`)
+- **What was done:** Implemented fail-closed `audit_service.py` (SHA-256 query fingerprinting, zero raw PII, raises `AuditWriteError` on DB failure), wired audit events into `classifications.py` and `policies.py`, and implemented `GET /api/v1/audit` (`api/v1/audit.py`, `schemas/audit.py`) for `admin` and `auditor` roles.
+- **Files modified/created:** `backend/app/services/audit_service.py`, `backend/app/schemas/audit.py`, `backend/app/api/v1/audit.py`, `backend/app/api/v1/classifications.py`, `backend/app/api/v1/policies.py`, `backend/app/main.py`, `tests/integration/test_audit_logging.py`, `TASK_BREAKDOWN.md`, `PROJECT_TRACKER.md`, `TEST_PLAN_AND_RESULTS.md`.
+- **Requirements addressed:** `FR-012`, `FR-015`, `SEC-003`, `SEC-008`.
+- **Tests performed:** `ruff check .` (0 errors) and `pytest -v` (`40 passed` in 20.14s).
+- **Remaining:** `TASK-018` (`query_executor.py`) once `masking_engine.py` (`TASK-014`–`TASK-015`) is merged, followed by Phase 8 (PostgreSQL parity) and Phase 9 (Streamlit UI).
