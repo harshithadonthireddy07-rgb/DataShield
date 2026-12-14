@@ -25,8 +25,8 @@
 | **TC-007** | FR-007, SEC-005 | Multi-role user (`support` + `analyst`) queries field | Deny-wins (most restrictive action applied) | PASS (2026-12-13) |
 | **TC-008** | FR-008 | Phone/card/email partial mask + `NULL`/short values | Exact masked format; no crashes on edge cases | NOT RUN |
 | **TC-009** | FR-008 | Numeric `FINANCIAL_CONFIDENTIAL` bucket & round | Values mapped to configured bucket/rounded value | NOT RUN |
-| **TC-010** | FR-009 | Submit `UPDATE`, `; DROP TABLE`, or `SELECT *` | Rejected with `400 Bad Request` | NOT RUN |
-| **TC-011** | FR-009, SEC-004 | `WHERE mob_no = '...'` or `ORDER BY balance` when `DENY`/`REDACT` | Rejected with `403 Forbidden` (inference blocked) | NOT RUN |
+| **TC-010** | FR-009 | Submit `UPDATE`, `; DROP TABLE`, or `SELECT *` | Rejected with `400 Bad Request` | PASS (validator unit/security, 2026-12-14) |
+| **TC-011** | FR-009, SEC-004 | `WHERE mob_no = '...'` or `ORDER BY balance` when `DENY`/`REDACT` | Rejected with `403 Forbidden` (inference blocked) | PASS (lineage/policy security, 2026-12-14) |
 | **TC-012** | FR-010, SEC-002 | Compare target DB checksums before & after 50 queries | 0 rows added, updated, or deleted | NOT RUN |
 | **TC-013** | FR-012, SEC-003, SEC-008 | Execute allowed/denied queries + simulate audit failure | Audit rows present with 0 raw PII; failure aborts response | NOT RUN |
 | **TC-014** | FR-011, NFR-004 | Run core suite on SQLite and PostgreSQL | Identical masked outputs and audit records | NOT RUN |

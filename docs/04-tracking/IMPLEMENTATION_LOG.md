@@ -55,3 +55,12 @@
 - **Requirements addressed:** `FR-005`, `FR-006`, `FR-007`, `SEC-003`, `SEC-005`, `SEC-006`.
 - **Tests performed:** `ruff check .` (0 errors) and `pytest -v` (`18 passed` in 14.39s).
 - **Remaining:** `TASK-014` & `TASK-015` are assigned to `harshithadonthireddy07-rgb`. Next core work: Phase 6 (`TASK-016` – `TASK-018`: SQLGlot Validator, Column Lineage & Inference Guard, Query Executor).
+
+---
+
+### [2026-12-14] Phase 6 (Part 1): SQLGlot Validator & Column Lineage (`TASK-016`, `TASK-017`)
+- **What was done:** Implemented `sql_validator.py` using SQLGlot AST (`SELECT`-only allowlist, rejects writes/DDL/stacked queries/`SELECT *`/CTEs/subqueries/`UNION`/`LEFT JOIN`, enforces `LIMIT`), and `column_lineage.py` (resolves table aliases, joins, and projections to physical `(table, column)` pairs, rejects ambiguity, and blocks inference via `WHERE`/`ORDER BY`/`GROUP BY`/`HAVING`/`JOIN ON` on `DENY`/`REDACT` columns).
+- **Files modified/created:** `backend/app/services/sql_validator.py`, `backend/app/services/column_lineage.py`, `tests/security/test_sql_gateway_security.py`, `TASK_BREAKDOWN.md`, `PROJECT_TRACKER.md`, `TEST_PLAN_AND_RESULTS.md`.
+- **Requirements addressed:** `FR-009`, `SEC-004`, `NFR-003`.
+- **Tests performed:** `ruff check .` (0 errors) and `pytest -v` (`38 passed` in 8.04s, including 20 security tests).
+- **Remaining:** `TASK-018` (`query_executor.py` + `POST /api/v1/queries/execute`) once `masking_engine.py` (`TASK-014`–`TASK-015`) is merged.
