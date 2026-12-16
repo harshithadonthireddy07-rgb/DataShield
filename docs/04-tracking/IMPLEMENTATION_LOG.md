@@ -118,3 +118,12 @@
 - **Requirements addressed:** `FR-011`, `NFR-004`.
 - **Tests performed:** `ruff check .` (0 errors) and `pytest tests/integration/test_postgres_parity.py -v` (`8 passed, 0 skipped` in 3.69s).
 - **Remaining:** Phase 10 (`TASK-027`–`TASK-029`: final security/metrics validation, Docker/CI, and final demo packaging).
+
+---
+
+### [2026-12-17] Phase 10 Completed: Validation Metrics, Docker/CI & Final Docs (`TASK-027`, `TASK-028`, `TASK-029`)
+- **What was done:** Added validation metrics tests (`tests/security/test_validation_metrics.py` verifying >=90% classifier precision/recall, zero raw PII in audit logs, and gateway latency), created `Dockerfile.backend`, `Dockerfile.frontend`, `docker-compose.yml`, and `.github/workflows/ci.yml`, and finalized `README.md`, `TEST_PLAN_AND_RESULTS.md`, and status report `2026-12-17.md`.
+- **Files modified/created:** `tests/security/test_validation_metrics.py`, `Dockerfile.backend`, `Dockerfile.frontend`, `docker-compose.yml`, `.github/workflows/ci.yml`, `README.md`, `TASK_BREAKDOWN.md`, `PROJECT_TRACKER.md`, `TEST_PLAN_AND_RESULTS.md`, `docs/04-tracking/status-reports/2026-12-17.md`.
+- **Requirements addressed:** `NFR-001`, `NFR-005`, `NFR-006`, `SEC-008`.
+- **Tests performed:** `ruff check .` (0 errors) and `pytest -v` (`74 passed, 0 skipped` in 19.40s).
+- **Remaining:** None — all 29 tasks completed. Ready for judge demonstration.
