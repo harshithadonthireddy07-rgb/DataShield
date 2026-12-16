@@ -25,8 +25,11 @@ def resolve_source_url(secret_reference: str) -> str:
     env_val = os.getenv(secret_reference)
     if env_val:
         return env_val
+    settings = get_settings()
     if secret_reference == "TARGET_DATABASE_URL":
-        return get_settings().target_database_url
+        return settings.target_database_url
+    if secret_reference == "POSTGRES_TARGET_DATABASE_URL" and settings.postgres_target_database_url:
+        return settings.postgres_target_database_url
     raise ValueError(f"Target database secret reference '{secret_reference}' is not configured.")
 
 

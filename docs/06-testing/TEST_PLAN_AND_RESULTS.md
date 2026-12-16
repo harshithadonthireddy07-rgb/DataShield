@@ -29,7 +29,7 @@
 | **TC-011** | FR-009, SEC-004 | `WHERE mob_no = '...'` or `ORDER BY balance` when `DENY`/`REDACT` | Rejected with `403 Forbidden` (inference blocked) | PASS (lineage/policy security, 2026-12-14) |
 | **TC-012** | FR-010, SEC-002 | Compare target DB checksums before & after 50 queries | 0 rows added, updated, or deleted | PASS (E2E checksums, 2026-12-17) |
 | **TC-013** | FR-012, SEC-003, SEC-008 | Execute allowed/denied queries + simulate audit failure | Audit rows present with 0 raw PII; failure aborts response | PASS (admin audit & fail-closed, 2026-12-14) |
-| **TC-014** | FR-011, NFR-004 | Run core suite on SQLite and PostgreSQL | Identical masked outputs and audit records | NOT RUN |
+| **TC-014** | FR-011, NFR-004 | Run core suite on SQLite and PostgreSQL | Identical masked outputs and audit records | PASS (8/8 passed incl. live PostgreSQL, 2026-12-17) |
 | **TC-015..017** | FR-013..015 | UI acceptance: Simulator, Workbench role switch, Auditor Explorer | End-to-end flows work without manual DB edits | PASS (API E2E verified; UI flows ready, 2026-12-17) |
 | **TC-018..019** | SEC-008, NFR-001 | Negative PII leak scan in logs + latency benchmark | 0 raw PII in logs; gateway overhead < 150 ms | NOT RUN |
 

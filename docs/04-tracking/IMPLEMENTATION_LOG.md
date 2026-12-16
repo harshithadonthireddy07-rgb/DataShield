@@ -100,3 +100,21 @@
 - **Requirements addressed:** `FR-009`, `FR-010`, `FR-012`, `FR-013`, `FR-014`, `SEC-001`, `SEC-002`, `SEC-003`, `SEC-004`.
 - **Tests performed:** `ruff check .` (0 errors) and `pytest -v` (`64 passed` in 9.86s, including E2E role-masking, source-integrity checksums, unreviewed default-DENY, and policy simulator tests).
 - **Remaining:** Phase 8 (`TASK-021`: PostgreSQL parity) and Phase 10 (`TASK-027`–`TASK-029`: full security validation, Docker/CI, and final demo packaging).
+
+---
+
+### [2026-12-17] Phase 8 (In Progress): PostgreSQL Driver, Loader & Parity Suite (`TASK-021`)
+- **What was done:** Added `psycopg[binary]>=3.2.0` to `requirements.txt`, `POSTGRES_TARGET_DATABASE_URL` to `.env.example` and `Settings`, `ensure_postgres_source()` in `sources_repo.py`, `scripts/load_saffron_to_postgres.py`, and `tests/integration/test_postgres_parity.py`.
+- **Files modified/created:** `requirements.txt`, `.env.example`, `backend/app/core/config.py`, `backend/app/db/repositories/sources_repo.py`, `scripts/load_saffron_to_postgres.py`, `tests/integration/test_postgres_parity.py`, `TASK_BREAKDOWN.md`, `PROJECT_TRACKER.md`, `TEST_PLAN_AND_RESULTS.md`.
+- **Requirements addressed:** `FR-011`, `NFR-004`.
+- **Tests performed:** `ruff check .` (0 errors) and `pytest -v` (`71 passed, 1 skipped` — 7 Postgres dialect/engine/validator parity tests passed; `test_live_postgresql_end_to_end_parity` skipped because no local Docker/PostgreSQL server is installed).
+- **Remaining:** Run `test_live_postgresql_end_to_end_parity` against a live PostgreSQL instance (`POSTGRES_TARGET_DATABASE_URL`), then complete Phase 10 (`TASK-027`–`TASK-029`).
+
+---
+
+### [2026-12-17] Phase 8 Completed: Live PostgreSQL Parity Verified (`TASK-021`)
+- **What was done:** Updated `resolve_source_url()` in `target_engine.py` and `test_postgres_parity.py` to read `POSTGRES_TARGET_DATABASE_URL` from `.env` via `get_settings()`, and ran the full live PostgreSQL E2E parity test (connect read-only -> scan -> approve -> masked query).
+- **Files modified:** `backend/app/db/target_engine.py`, `tests/integration/test_postgres_parity.py`, `TASK_BREAKDOWN.md`, `PROJECT_TRACKER.md`, `TEST_PLAN_AND_RESULTS.md`.
+- **Requirements addressed:** `FR-011`, `NFR-004`.
+- **Tests performed:** `ruff check .` (0 errors) and `pytest tests/integration/test_postgres_parity.py -v` (`8 passed, 0 skipped` in 3.69s).
+- **Remaining:** Phase 10 (`TASK-027`–`TASK-029`: final security/metrics validation, Docker/CI, and final demo packaging).

@@ -23,6 +23,7 @@ class Settings(BaseSettings):
 
     metadata_database_url: str = "sqlite:///./datashield_metadata.db"
     target_database_url: str = "sqlite:///./data/saffron_bank.db"
+    postgres_target_database_url: str | None = None
 
     jwt_secret_key: str = Field(default="dev-only-change-before-production-secret-key")
     jwt_algorithm: str = "HS256"

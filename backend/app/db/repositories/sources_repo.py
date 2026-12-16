@@ -31,3 +31,21 @@ def ensure_default_sqlite_source(db: Session) -> DataSource:
     db.commit()
     db.refresh(source)
     return source
+
+
+def ensure_postgres_source(db: Session) -> DataSource:
+    """Ensure the Saffron Bank PostgreSQL source record exists in metadata DB."""
+    existing = db.query(DataSource).filter(DataSource.name == "saffron_bank_postgres").first()
+    if existing is not None:
+        return existing
+
+    source = DataSource(
+        name="saffron_bank_postgres",
+        dialect="postgresql",
+        secret_reference="POSTGRES_TARGET_DATABASE_URL",
+        enabled=True,
+    )
+    db.add(source)
+    db.commit()
+    db.refresh(source)
+    return source
