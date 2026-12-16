@@ -43,3 +43,19 @@ class PolicyRead(BaseModel):
     params_json: str
     priority: int
     enabled: bool
+
+
+class PolicySimulateRequest(BaseModel):
+    """Request payload to simulate active policies across roles on one sample row."""
+
+    source_id: int
+    table_name: str
+    roles: list[str] = Field(min_length=1)
+
+
+class PolicySimulateResponse(BaseModel):
+    """Side-by-side policy simulation response."""
+
+    source_id: int
+    table_name: str
+    comparisons: list[dict[str, Any]]

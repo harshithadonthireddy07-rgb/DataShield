@@ -91,3 +91,12 @@
 - **Requirements addressed:** `FR-008` (`TC-008`, `TC-009`).
 - **Tests performed:** `pytest tests/unit/test_masking_engine.py -v` (`18 passed` in 0.17s on 2026-12-16).
 - **Remaining:** `TASK-018` (`query_executor.py` + `POST /api/v1/queries/execute`) is unblocked. `TASK-024` still needs `POST /api/v1/policies/simulate`. `TASK-025` still depends on `TASK-018`. Phase 8 (PostgreSQL parity) and Phase 10 (Docker/CI and final validation) are still open.
+
+---
+
+### [2026-12-17] Phase 6 & 9 Completion: Secure Query Executor & Policy Simulator (`TASK-018`, `TASK-024`, `TASK-025`)
+- **What was done:** Implemented `query_executor.py` (6 pre-approved templates, constrained query builder, SQLGlot + lineage + policy enforcement, read-only execution, in-memory `mask_value` masking, fail-closed `ALLOWED`/`MASKED`/`DENIED` audit logging), `schemas/queries.py`, and `api/v1/queries.py` (`GET /api/v1/queries/templates`, `POST /api/v1/queries/execute`). Implemented `POST /api/v1/policies/simulate` in `api/v1/policies.py` and `schemas/policies.py`.
+- **Files modified/created:** `backend/app/services/query_executor.py`, `backend/app/schemas/queries.py`, `backend/app/api/v1/queries.py`, `backend/app/schemas/policies.py`, `backend/app/api/v1/policies.py`, `backend/app/main.py`, `tests/integration/test_query_gateway_e2e.py`, `TASK_BREAKDOWN.md`, `PROJECT_TRACKER.md`, `TEST_PLAN_AND_RESULTS.md`.
+- **Requirements addressed:** `FR-009`, `FR-010`, `FR-012`, `FR-013`, `FR-014`, `SEC-001`, `SEC-002`, `SEC-003`, `SEC-004`.
+- **Tests performed:** `ruff check .` (0 errors) and `pytest -v` (`64 passed` in 9.86s, including E2E role-masking, source-integrity checksums, unreviewed default-DENY, and policy simulator tests).
+- **Remaining:** Phase 8 (`TASK-021`: PostgreSQL parity) and Phase 10 (`TASK-027`–`TASK-029`: full security validation, Docker/CI, and final demo packaging).

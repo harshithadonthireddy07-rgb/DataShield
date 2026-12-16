@@ -8,6 +8,7 @@ from backend.app.api.v1.auth import router as auth_router
 from backend.app.api.v1.classifications import router as classifications_router
 from backend.app.api.v1.discovery import router as discovery_router
 from backend.app.api.v1.policies import router as policies_router
+from backend.app.api.v1.queries import router as queries_router
 from backend.app.api.v1.sources import router as sources_router
 from backend.app.core.config import get_settings
 from backend.app.core.logging import configure_logging
@@ -38,6 +39,7 @@ def create_app() -> FastAPI:
     app.include_router(discovery_router)
     app.include_router(classifications_router)
     app.include_router(policies_router)
+    app.include_router(queries_router)
     app.include_router(audit_router)
     init_metadata_db()
 
