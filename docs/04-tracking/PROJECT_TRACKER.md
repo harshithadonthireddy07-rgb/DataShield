@@ -1,14 +1,14 @@
 # Project Tracker — DataShield
 
-**Last Updated:** 2026-12-14  
-**Current Phase:** Phase 9 — Streamlit Frontend (`TASK-022`, `TASK-023`, `TASK-026` Complete; `TASK-024`, `TASK-025` UI ready, awaiting `masking_engine.py`)  
-**Upcoming Milestone:** M5 — Full UI & Demo Ready
+**Last Updated:** 2026-12-16  
+**Current Phase:** Phase 5 complete (`TASK-014`, `TASK-015` merged). Next core work is Phase 6 `TASK-018` (query executor). Phase 9 `TASK-024` and `TASK-025` UI shells remain in progress.  
+**Upcoming Milestone:** M3 — Core Security Gateway (end-to-end masked query on SQLite)
 
 ## Summary Metrics
 - **Total Tasks:** 29 (`TASK-001` – `TASK-029`)
-- **Completed:** 20
+- **Completed:** 22
 - **In Progress:** 2
-- **Not Started:** 7
+- **Not Started:** 5
 - **Blocked:** 0
 - **On Hold:** 0
 
@@ -20,7 +20,7 @@
 | P2: Database Integration | TASK-003 – TASK-006 | 4 | 0 | 0 | 0 |
 | P3: Discovery & Classification | TASK-007 – TASK-009 | 3 | 0 | 0 | 0 |
 | P4: Identity, RBAC & Policy | TASK-010 – TASK-013 | 4 | 0 | 0 | 0 |
-| P5: Masking Engine | TASK-014 – TASK-015 | 0 | 0 | 2 | 0 |
+| P5: Masking Engine | TASK-014 – TASK-015 | 2 | 0 | 0 | 0 |
 | P6: Secure Query Gateway | TASK-016 – TASK-018 | 2 | 0 | 1 | 0 |
 | P7: Audit Logging | TASK-019 – TASK-020 | 2 | 0 | 0 | 0 |
 | P8: PostgreSQL Parity | TASK-021 | 0 | 0 | 1 | 0 |

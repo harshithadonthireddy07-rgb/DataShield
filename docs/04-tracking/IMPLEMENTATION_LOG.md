@@ -82,3 +82,12 @@
 - **Requirements addressed:** `FR-001`, `FR-004`, `FR-006`, `FR-013`, `FR-014`, `FR-015`, `SEC-001`.
 - **Tests performed:** `ruff check .` (0 errors) and `pytest -v` (`42 passed` in 5.33s).
 - **Remaining:** Wire `POST /api/v1/policies/simulate` (`TASK-024`) and `TASK-018` (`query_executor.py`) once `masking_engine.py` (`TASK-014`–`TASK-015`) is merged, plus Phase 8 (PostgreSQL parity) and Phase 10 (Docker/CI & final validation).
+
+---
+
+### [2026-12-16] Phase 5: Dynamic Masking Engine (`TASK-014`, `TASK-015`)
+- **What was done:** Merged PR #1 (`feature/masking-engine`) into `main`. `masking_engine.py` implements `ALLOW`, `REDACT`, `PARTIAL_MASK` (phone, card, email), `HMAC_PSEUDONYM` (HMAC-SHA-256), `NUMERIC_BUCKET`, and `NUMERIC_ROUND`, including `NULL`, empty, short, separator, and non-numeric edge cases.
+- **Files modified/created:** `backend/app/services/masking_engine.py`, `tests/unit/test_masking_engine.py`, `TASK_BREAKDOWN.md`, `PROJECT_TRACKER.md`, `TEST_PLAN_AND_RESULTS.md`.
+- **Requirements addressed:** `FR-008` (`TC-008`, `TC-009`).
+- **Tests performed:** `pytest tests/unit/test_masking_engine.py -v` (`18 passed` in 0.17s on 2026-12-16).
+- **Remaining:** `TASK-018` (`query_executor.py` + `POST /api/v1/queries/execute`) is unblocked. `TASK-024` still needs `POST /api/v1/policies/simulate`. `TASK-025` still depends on `TASK-018`. Phase 8 (PostgreSQL parity) and Phase 10 (Docker/CI and final validation) are still open.

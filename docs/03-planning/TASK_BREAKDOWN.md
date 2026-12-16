@@ -1,6 +1,6 @@
 # Task Breakdown — DataShield
 
-**Last Updated:** 2026-12-12  
+**Last Updated:** 2026-12-16  
 **Allowed Statuses:** `NOT STARTED` | `IN PROGRESS` | `COMPLETED` | `BLOCKED` | `ON HOLD`  
 **Owner Policy:** All tasks start `UNASSIGNED` until team responsibilities are finalized.
 
@@ -19,8 +19,8 @@
 | **TASK-011** | P4 | Security & Access Control | Implement `POST /api/v1/auth/login`, `GET /api/v1/me`, and server-side RBAC dependencies for `admin`, `support`, `analyst`, `auditor`. | P0 | TASK-010 | COMPLETED | UNASSIGNED | Client-supplied role headers/bodies are ignored; roles always resolved from DB. |
 | **TASK-012** | P4 | Backend Development | Implement `/api/v1/policies` CRUD endpoints and seed default demo policies. | P0 | TASK-003, TASK-011 | COMPLETED | UNASSIGNED | Admin can create/update/list policies; non-admins receive `403`. |
 | **TASK-013** | P4 | Security & Access Control | Implement `policy_engine.py` with column > tag precedence, deny-wins across multiple roles, and `DENY` default for unreviewed columns. | P0 | TASK-009, TASK-012 | COMPLETED | UNASSIGNED | 100% unit test pass on precedence, multi-role deny-wins, and unreviewed default-deny. |
-| **TASK-014** | P5 | Backend Development | Implement `masking_engine.py` for `REDACT`, `PARTIAL_MASK` (phone, card, email), and `HMAC_PSEUDONYM` (HMAC-SHA-256). | P0 | TASK-002 | NOT STARTED | harshithadonthireddy07-rgb | Handles `NULL`, empty strings, short values, and separators cleanly; unit tests pass. |
-| **TASK-015** | P5 | Backend Development | Extend `masking_engine.py` with configurable `NUMERIC_BUCKET` and `NUMERIC_ROUND` for `FINANCIAL_CONFIDENTIAL` fields. | P0 | TASK-014 | NOT STARTED | harshithadonthireddy07-rgb | Configurable bucket ranges and rounding precision verified by unit tests. |
+| **TASK-014** | P5 | Backend Development | Implement `masking_engine.py` for `REDACT`, `PARTIAL_MASK` (phone, card, email), and `HMAC_PSEUDONYM` (HMAC-SHA-256). | P0 | TASK-002 | COMPLETED | harshithadonthireddy07-rgb | Handles `NULL`, empty strings, short values, and separators cleanly; unit tests pass. |
+| **TASK-015** | P5 | Backend Development | Extend `masking_engine.py` with configurable `NUMERIC_BUCKET` and `NUMERIC_ROUND` for `FINANCIAL_CONFIDENTIAL` fields. | P0 | TASK-014 | COMPLETED | harshithadonthireddy07-rgb | Configurable bucket ranges and rounding precision verified by unit tests. |
 | **TASK-016** | P6 | Security & Access Control | Implement `sql_validator.py` using SQLGlot (`SELECT`-only, no multi-statement, no `SELECT *`/CTEs/subqueries, row limit). | P0 | TASK-002 | COMPLETED | UNASSIGNED | Writes, DDL, stacked queries, and `SELECT *` are rejected with `400`. |
 | **TASK-017** | P6 | Security & Access Control | Implement `column_lineage.py` + inference guard rejecting `DENY`/`REDACT` columns in `WHERE`, `ORDER BY`, `GROUP BY`, `HAVING`, `JOIN ON`. | P0 | TASK-013, TASK-016 | COMPLETED | UNASSIGNED | Aliases/joins resolve to physical columns; inference attempts return `403`. |
 | **TASK-018** | P6 | Backend Development | Implement `query_executor.py`, pre-approved query templates, constrained query builder spec, and `POST /api/v1/queries/execute`. | P0 | TASK-015, TASK-017 | NOT STARTED | UNASSIGNED | End-to-end query returns role-masked JSON; raw source DB checksums unchanged. |
