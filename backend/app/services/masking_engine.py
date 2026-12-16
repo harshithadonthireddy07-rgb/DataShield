@@ -3,7 +3,6 @@
 import hashlib
 import hmac
 import math
-import re
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
@@ -16,20 +15,17 @@ SUPPORTED_METHODS = frozenset({
     "NUMERIC_ROUND",
 })
 
-_PHONE_SEPARATOR_RE = re.compile(r"[\s\-()]+")
-
-
 def _mask_phone(value: Any) -> str:
-    """Keep first 2 and last 2 characters of a phone string; mask middle with X."""
+    """Keep first 2 and last 2 digits of a phone string; mask the middle with X."""
     raw = str(value).strip()
     if not raw:
         return ""
-    cleaned = _PHONE_SEPARATOR_RE.sub("", raw)
-    if not cleaned:
+    digits = "".join(ch for ch in raw if ch.isdigit())
+    if not digits:
         return "REDACTED"
-    if len(cleaned) <= 4:
-        return "X" * len(cleaned)
-    return f"{cleaned[:2]}{'X' * (len(cleaned) - 4)}{cleaned[-2:]}"
+    if len(digits) <= 4:
+        return "X" * len(digits)
+    return f"{digits[:2]}{'X' * (len(digits) - 4)}{digits[-2:]}"
 
 
 def _mask_card(value: Any) -> str:
@@ -102,6 +98,15 @@ def _format_bound(num: float) -> str:
     return str(int(num)) if num.is_integer() else f"{num:g}"
 
 
+def _format_range(lower: float, upper: float) -> str:
+    """Join bucket bounds so a negative side cannot be read as a double minus."""
+    lo = _format_bound(lower)
+    hi = _format_bound(upper)
+    if lower < 0 or upper < 0:
+        return f"{lo} to {hi}"
+    return f"{lo}-{hi}"
+
+
 def _bucket_from_ranges(num: float, buckets: list[Any]) -> str:
     """Map num using either [min, max, label] tuples or sorted numeric boundary list."""
     if not buckets:
@@ -141,7 +146,7 @@ def _bucket_from_ranges(num: float, buckets: list[Any]) -> str:
     for idx in range(len(sorted_bounds) - 1):
         lo, hi = sorted_bounds[idx], sorted_bounds[idx + 1]
         if lo <= num < hi:
-            return f"{_format_bound(lo)}-{_format_bound(hi)}"
+            return _format_range(lo, hi)
     return f"{_format_bound(sorted_bounds[-1])}+"
 
 
@@ -163,7 +168,7 @@ def _numeric_bucket(value: Any, params: dict[str, Any]) -> str:
 
     lower = math.floor(num / step) * step
     upper = lower + step
-    return f"{_format_bound(lower)}-{_format_bound(upper)}"
+    return _format_range(lower, upper)
 
 
 def _numeric_round(value: Any, params: dict[str, Any]) -> int | float | str:

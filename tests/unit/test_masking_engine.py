@@ -49,14 +49,17 @@ def test_allow_and_redact() -> None:
 
 
 def test_partial_mask_phone() -> None:
-    """Phone masking preserves first 2 and last 2 chars and handles short/separator inputs."""
+    """Phone masking keeps first 2 and last 2 digits and ignores separators and a leading +."""
     assert mask_value("9876543210", "PARTIAL_MASK", {"type": "phone"}) == "98XXXXXX10"
     assert mask_value("98765-43210", "PARTIAL_MASK", {"type": "phone"}) == "98XXXXXX10"
     assert mask_value("98765 43210", "PARTIAL_MASK", {"type": "phone"}) == "98XXXXXX10"
+    assert mask_value("+919876543210", "PARTIAL_MASK", {"type": "phone"}) == "91XXXXXXXX10"
+    assert mask_value("+91 98765 43210", "PARTIAL_MASK", {"type": "phone"}) == "91XXXXXXXX10"
     assert mask_value("1234", "PARTIAL_MASK", {"type": "phone"}) == "XXXX"
     assert mask_value("12", "PARTIAL_MASK", {"type": "phone"}) == "XX"
     assert mask_value("", "PARTIAL_MASK", {"type": "phone"}) == ""
     assert mask_value("---", "PARTIAL_MASK", {"type": "phone"}) == "REDACTED"
+    assert mask_value("+", "PARTIAL_MASK", {"type": "phone"}) == "REDACTED"
 
 
 def test_partial_mask_card() -> None:
@@ -108,7 +111,8 @@ def test_numeric_bucket_default_step_and_edge_cases() -> None:
     assert mask_value(45200.50, "NUMERIC_BUCKET") == "40000-50000"
     assert mask_value("45200.50", "NUMERIC_BUCKET") == "40000-50000"
     assert mask_value(0, "NUMERIC_BUCKET") == "0-10000"
-    assert mask_value(-500, "NUMERIC_BUCKET") == "-10000-0"
+    assert mask_value(-500, "NUMERIC_BUCKET") == "-10000 to 0"
+    assert mask_value(-15000, "NUMERIC_BUCKET") == "-20000 to -10000"
     assert mask_value(45200.50, "NUMERIC_BUCKET", {"step": 5000}) == "45000-50000"
 
     assert mask_value("not-a-number", "NUMERIC_BUCKET") == "REDACTED"
@@ -124,6 +128,8 @@ def test_numeric_bucket_configured_ranges_and_boundaries() -> None:
     boundary_params = {"buckets": [0, 10000, 50000, 100000]}
     assert mask_value(-1, "NUMERIC_BUCKET", boundary_params) == "<0"
     assert mask_value(0, "NUMERIC_BUCKET", boundary_params) == "0-10000"
+    negative_bounds = {"buckets": [-20000, -10000, 0]}
+    assert mask_value(-15000, "NUMERIC_BUCKET", negative_bounds) == "-20000 to -10000"
     assert mask_value(45200.50, "NUMERIC_BUCKET", boundary_params) == "10000-50000"
     assert mask_value(100000, "NUMERIC_BUCKET", boundary_params) == "100000+"
 
