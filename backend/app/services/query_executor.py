@@ -9,7 +9,11 @@ from sqlalchemy.orm import Session
 
 from backend.app.core.config import get_settings
 from backend.app.db.metadata_models import ColumnClassification, DataSource, MaskingPolicy, User
-from backend.app.db.target_engine import create_readonly_target_engine, resolve_source_url
+from backend.app.db.target_engine import (
+    create_readonly_target_engine,
+    resolve_source_url,
+    sqlite_query_deadline,
+)
 from backend.app.schemas.queries import ConstrainedBuilderSpec, QueryTemplateRead
 from backend.app.services.audit_service import record_audit_event
 from backend.app.services.column_lineage import (
@@ -183,7 +187,10 @@ def execute_gateway_query(
     bound_params = dict(params or {})
 
     target_url = resolve_source_url(source.secret_reference)
-    target_engine = create_readonly_target_engine(target_url)
+    target_engine = create_readonly_target_engine(
+        target_url,
+        timeout_seconds=settings.query_timeout_seconds,
+    )
 
     try:
         inspector = inspect(target_engine)
@@ -240,9 +247,10 @@ def execute_gateway_query(
             raise
 
         with target_engine.connect() as conn:
-            result = conn.execute(text(validated.normalized_sql), bound_params)
-            col_names = list(result.keys())
-            raw_rows = result.fetchall()
+            with sqlite_query_deadline(conn, settings.query_timeout_seconds):
+                result = conn.execute(text(validated.normalized_sql), bound_params)
+                col_names = list(result.keys())
+                raw_rows = result.fetchall()
 
         masked_rows: list[dict[str, Any]] = []
         for row in raw_rows:

@@ -276,3 +276,37 @@ def test_policy_simulator_compares_roles_side_by_side(gateway_env) -> None:
         "/api/v1/audit?decision=ADMIN_POLICY_SIMULATION", headers=admin_hdr
     ).json()
     assert len(sim_audits) >= 1
+
+
+def test_raw_sql_rejected_by_default_and_sqlite_timeout_enforced(gateway_env) -> None:
+    """Direct payload.sql is rejected when allow_raw_sql=False; SQLite deadline aborts slow SQL."""
+    from sqlalchemy import text
+    from sqlalchemy.exc import OperationalError
+
+    from backend.app.db.target_engine import create_readonly_target_engine, sqlite_query_deadline
+
+    client, source_id, target_db, _ = gateway_env
+    sup_hdr = _login(client, "support_gw", "SupportPass!123")
+
+    raw_resp = client.post(
+        "/api/v1/queries/execute",
+        json={"source_id": source_id, "sql": "SELECT city FROM customers"},
+        headers=sup_hdr,
+    )
+    assert raw_resp.status_code == 400
+    assert "Direct raw SQL is disabled" in raw_resp.json()["detail"]
+
+    eng = create_readonly_target_engine(f"sqlite:///{target_db}", timeout_seconds=1)
+    try:
+        with eng.connect() as conn:
+            with pytest.raises(OperationalError):
+                with sqlite_query_deadline(conn, timeout_seconds=0.01):
+                    conn.execute(
+                        text(
+                            "WITH RECURSIVE cnt(x) AS "
+                            "(SELECT 1 UNION ALL SELECT x+1 FROM cnt WHERE x < 5000000) "
+                            "SELECT COUNT(*) FROM cnt"
+                        )
+                    ).fetchall()
+    finally:
+        eng.dispose()

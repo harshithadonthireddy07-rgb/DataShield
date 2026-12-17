@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from backend.app.api.v1.auth import require_roles
+from backend.app.core.config import get_settings
 from backend.app.db.metadata_engine import get_metadata_db
 from backend.app.db.metadata_models import DataSource, User
 from backend.app.db.repositories.sources_repo import get_source_by_id
@@ -35,6 +36,15 @@ def execute_query(
     current_user: User = Depends(require_roles("support", "analyst", "admin")),
 ) -> QueryExecuteResponse:
     """Validate, authorize, execute read-only, mask in-memory, and audit a query."""
+    if payload.sql is not None and not get_settings().allow_raw_sql:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                "Direct raw SQL is disabled; use a pre-approved template or "
+                "the constrained query builder."
+            ),
+        )
+
     if payload.source_id is not None:
         source = get_source_by_id(db, payload.source_id)
     else:

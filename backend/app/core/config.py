@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:8501,http://127.0.0.1:8501"
     max_query_rows: int = 500
     query_timeout_seconds: int = 10
+    allow_raw_sql: bool = False
 
     @property
     def cors_origin_list(self) -> List[str]:
