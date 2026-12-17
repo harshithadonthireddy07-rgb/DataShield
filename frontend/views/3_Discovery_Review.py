@@ -75,11 +75,11 @@ def main() -> None:
         render_kpi_card("Pending Review", pending_count, "Default-DENY until approved")
 
     high_conf_pending = [
-        i for i in items if i["review_status"] == "PENDING" and float(i["confidence"]) >= 0.85
+        i for i in items if i["review_status"] == "PENDING" and float(i["confidence"]) >= 0.80
     ]
     if high_conf_pending:
         if st.button(
-            f"Bulk Approve High-Confidence Pending ({len(high_conf_pending)} columns ≥ 0.85)",
+            f"Bulk Approve High-Confidence Pending ({len(high_conf_pending)} columns ≥ 0.80)",
             type="secondary",
         ):
             with st.spinner(f"Approving {len(high_conf_pending)} high-confidence columns..."):
