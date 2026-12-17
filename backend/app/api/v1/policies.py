@@ -69,18 +69,19 @@ def create_or_update_policy(
             detail=f"Role '{payload.role_name}' not found.",
         )
 
-    policy = upsert_policy(
-        db=db,
-        role=role,
-        target_type=payload.target_type,
-        target_value=payload.target_value,
-        action=payload.action,
-        method=payload.method,
-        params=payload.params,
-        priority=payload.priority,
-        enabled=payload.enabled,
-    )
     try:
+        policy = upsert_policy(
+            db=db,
+            role=role,
+            target_type=payload.target_type,
+            target_value=payload.target_value,
+            action=payload.action,
+            method=payload.method,
+            params=payload.params,
+            priority=payload.priority,
+            enabled=payload.enabled,
+            commit=False,
+        )
         record_audit_event(
             db,
             actor=admin_user.username,
@@ -90,11 +91,20 @@ def create_or_update_policy(
             tables_columns={"policy_target": [payload.target_value]},
             decision="ADMIN_POLICY_CHANGE",
             masking_actions={"action": payload.action, "method": payload.method},
+            commit=False,
         )
+        db.commit()
+        db.refresh(policy)
     except AuditWriteError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=str(exc),
+        ) from exc
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Failed to commit policy change and audit log.",
         ) from exc
     return PolicyRead(
         id=policy.id,
@@ -114,7 +124,7 @@ def create_or_update_policy(
 def simulate_policies(
     payload: PolicySimulateRequest,
     db: Session = Depends(get_metadata_db),
-    _admin: User = Depends(require_roles("admin")),
+    admin_user: User = Depends(require_roles("admin")),
 ) -> PolicySimulateResponse:
     """Preview how active policies mask one sample row across multiple roles (Admin only)."""
     source = get_source_by_id(db, payload.source_id)
@@ -204,6 +214,24 @@ def simulate_policies(
             )
             entry[f"{role_name}_output"] = masked
         comparisons.append(entry)
+
+    try:
+        record_audit_event(
+            db,
+            actor=admin_user.username,
+            roles=[r.role_name for r in admin_user.roles],
+            source_name=source.name,
+            query_or_action=f"POLICY_SIMULATE:{actual_table}:{','.join(payload.roles)}",
+            tables_columns={actual_table: cols},
+            decision="ADMIN_POLICY_SIMULATION",
+            masking_actions={"roles": payload.roles},
+            row_count=1 if comparisons else 0,
+        )
+    except AuditWriteError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
 
     return PolicySimulateResponse(
         source_id=source.id,

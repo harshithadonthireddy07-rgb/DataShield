@@ -11,6 +11,7 @@ from backend.app.db.repositories.sources_repo import get_source_by_id, list_sour
 from backend.app.db.target_engine import resolve_source_url, test_target_connection
 from backend.app.schemas.discovery import ScanRunSummary
 from backend.app.schemas.sources import DataSourceRead, DataSourceTestResult
+from backend.app.services.audit_service import AuditWriteError, record_audit_event
 from backend.app.services.classifier import classify_column
 from backend.app.services.schema_scanner import scan_target_schema
 
@@ -67,7 +68,7 @@ def test_source_connection(
 def scan_source(
     source_id: int,
     db: Session = Depends(get_metadata_db),
-    _admin: User = Depends(require_roles("admin")),
+    admin_user: User = Depends(require_roles("admin")),
 ) -> ScanRunSummary:
     """Run bounded schema discovery and deterministic classification on a target source."""
     source = get_source_by_id(db, source_id)
@@ -88,13 +89,49 @@ def scan_source(
     scan_run = create_scan_run(db, source.id)
     scan_output = scan_target_schema(url)
     classifications = [classify_column(col) for col in scan_output.columns]
-    completed = complete_scan_run(
-        db=db,
-        scan=scan_run,
-        schema_fingerprint=scan_output.schema_fingerprint,
-        classifications=classifications,
-    )
     needs_review_count = sum(1 for item in classifications if item.needs_review)
+
+    tables_cols: dict[str, list[str]] = {}
+    for col in scan_output.columns:
+        tables_cols.setdefault(col.table_name, []).append(col.column_name)
+
+    try:
+        completed = complete_scan_run(
+            db=db,
+            scan=scan_run,
+            schema_fingerprint=scan_output.schema_fingerprint,
+            classifications=classifications,
+            commit=False,
+        )
+        record_audit_event(
+            db,
+            actor=admin_user.username,
+            roles=[r.role_name for r in admin_user.roles],
+            source_name=source.name,
+            query_or_action=f"DISCOVERY_SCAN:{source.name}",
+            tables_columns=tables_cols,
+            decision="ADMIN_DISCOVERY_SCAN",
+            masking_actions={
+                "tables_scanned": scan_output.table_count,
+                "columns_classified": len(classifications),
+                "needs_review": needs_review_count,
+            },
+            row_count=len(classifications),
+            commit=False,
+        )
+        db.commit()
+        db.refresh(completed)
+    except AuditWriteError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Failed to commit discovery scan and audit log.",
+        ) from exc
 
     return ScanRunSummary(
         scan_id=completed.id,

@@ -22,6 +22,7 @@ def complete_scan_run(
     scan: ScanRun,
     schema_fingerprint: str,
     classifications: list[ClassificationResult],
+    commit: bool = True,
 ) -> ScanRun:
     """Persist classification results and mark the scan run COMPLETED."""
     for item in classifications:
@@ -56,8 +57,11 @@ def complete_scan_run(
     scan.status = "COMPLETED"
     scan.schema_fingerprint = schema_fingerprint
     scan.completed_at = datetime.now(timezone.utc)
-    db.commit()
-    db.refresh(scan)
+    if commit:
+        db.commit()
+        db.refresh(scan)
+    else:
+        db.flush()
     return scan
 
 
@@ -81,11 +85,15 @@ def update_classification_review(
     approved_tag: str,
     review_status: str,
     reviewed_by: str,
+    commit: bool = True,
 ) -> ColumnClassification:
     """Approve or override a column's sensitivity tag."""
     record.approved_tag = approved_tag
     record.review_status = review_status
     record.reviewed_by = reviewed_by
-    db.commit()
-    db.refresh(record)
+    if commit:
+        db.commit()
+        db.refresh(record)
+    else:
+        db.flush()
     return record

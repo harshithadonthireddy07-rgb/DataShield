@@ -8,6 +8,7 @@ from sqlalchemy.orm import sessionmaker
 
 from backend.app.core.security import login_rate_limiter
 from backend.app.db.metadata_engine import create_metadata_engine, get_metadata_db, init_metadata_db
+from backend.app.db.metadata_models import MaskingPolicy
 from backend.app.db.repositories.auth_repo import create_user_with_roles, ensure_default_roles
 from backend.app.main import create_app
 from backend.app.services.audit_service import AuditWriteError, record_audit_event
@@ -106,3 +107,30 @@ def test_audit_service_fails_closed_on_db_error(audit_client) -> None:
             decision="ALLOWED",
             masking_actions={"city": "ALLOW"},
         )
+
+
+def test_policy_write_rolls_back_when_audit_fails(audit_client, monkeypatch) -> None:
+    """If audit logging fails during policy upsert, the policy write must roll back."""
+    client, TestingSession = audit_client
+    admin_tok = _login(client, "admin_aud", "AdminPass!123")
+
+    def _boom(*_args, **_kwargs):
+        raise AuditWriteError("audit storage unavailable")
+
+    monkeypatch.setattr("backend.app.api.v1.policies.record_audit_event", _boom)
+
+    resp = client.post(
+        "/api/v1/policies",
+        json={
+            "role_name": "analyst",
+            "target_type": "TAG",
+            "target_value": "PII_HIGH",
+            "action": "MASK",
+            "method": "REDACT",
+        },
+        headers={"Authorization": f"Bearer {admin_tok}"},
+    )
+    assert resp.status_code == 503
+
+    with TestingSession() as db:
+        assert db.query(MaskingPolicy).count() == 0

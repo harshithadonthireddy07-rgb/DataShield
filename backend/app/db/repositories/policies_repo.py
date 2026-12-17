@@ -25,6 +25,7 @@ def upsert_policy(
     params: dict,
     priority: int = 100,
     enabled: bool = True,
+    commit: bool = True,
 ) -> MaskingPolicy:
     """Create or update a masking policy for a (role, target_type, target_value)."""
     existing = (
@@ -49,8 +50,11 @@ def upsert_policy(
             enabled=enabled,
         )
         db.add(policy)
-        db.commit()
-        db.refresh(policy)
+        if commit:
+            db.commit()
+            db.refresh(policy)
+        else:
+            db.flush()
         return policy
 
     existing.action = action
@@ -58,6 +62,9 @@ def upsert_policy(
     existing.params_json = params_str
     existing.priority = priority
     existing.enabled = enabled
-    db.commit()
-    db.refresh(existing)
+    if commit:
+        db.commit()
+        db.refresh(existing)
+    else:
+        db.flush()
     return existing

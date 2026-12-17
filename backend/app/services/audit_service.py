@@ -30,6 +30,7 @@ def record_audit_event(
     masking_actions: dict[str, Any],
     row_count: int = 0,
     duration_ms: int = 0,
+    commit: bool = True,
 ) -> AuditEvent:
     """Persist an audit event; raises AuditWriteError on failure so callers fail closed."""
     try:
@@ -45,8 +46,11 @@ def record_audit_event(
             duration_ms=duration_ms,
         )
         db.add(event)
-        db.commit()
-        db.refresh(event)
+        if commit:
+            db.commit()
+            db.refresh(event)
+        else:
+            db.flush()
         return event
     except Exception as exc:
         db.rollback()

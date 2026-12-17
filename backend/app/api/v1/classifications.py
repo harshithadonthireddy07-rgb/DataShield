@@ -32,14 +32,15 @@ def review_classification(
             detail="Classification record not found.",
         )
 
-    updated = update_classification_review(
-        db=db,
-        record=record,
-        approved_tag=payload.approved_tag,
-        review_status=payload.review_status,
-        reviewed_by=admin_user.username,
-    )
     try:
+        updated = update_classification_review(
+            db=db,
+            record=record,
+            approved_tag=payload.approved_tag,
+            review_status=payload.review_status,
+            reviewed_by=admin_user.username,
+            commit=False,
+        )
         record_audit_event(
             db,
             actor=admin_user.username,
@@ -52,10 +53,19 @@ def review_classification(
                 "approved_tag": payload.approved_tag,
                 "review_status": payload.review_status,
             },
+            commit=False,
         )
+        db.commit()
+        db.refresh(updated)
     except AuditWriteError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=str(exc),
+        ) from exc
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Failed to commit classification change and audit log.",
         ) from exc
     return ColumnClassificationRead.model_validate(updated)

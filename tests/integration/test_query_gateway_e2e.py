@@ -267,3 +267,12 @@ def test_policy_simulator_compares_roles_side_by_side(gateway_env) -> None:
     by_col = {row["column"]: row for row in data["comparisons"]}
     assert by_col["mob_no"]["support_output"] == "98XXXXXX10"
     assert by_col["mob_no"]["analyst_output"].startswith("ps_")
+
+    scan_audits = client.get(
+        "/api/v1/audit?decision=ADMIN_DISCOVERY_SCAN", headers=admin_hdr
+    ).json()
+    assert len(scan_audits) >= 1
+    sim_audits = client.get(
+        "/api/v1/audit?decision=ADMIN_POLICY_SIMULATION", headers=admin_hdr
+    ).json()
+    assert len(sim_audits) >= 1

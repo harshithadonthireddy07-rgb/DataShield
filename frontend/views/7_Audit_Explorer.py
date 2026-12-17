@@ -38,6 +38,8 @@ def main() -> None:
                 "DENIED",
                 "ADMIN_CLASSIFICATION_CHANGE",
                 "ADMIN_POLICY_CHANGE",
+                "ADMIN_DISCOVERY_SCAN",
+                "ADMIN_POLICY_SIMULATION",
             ],
         )
         source_name = c3.text_input("Source Name", placeholder="e.g., saffron_bank_sqlite")
