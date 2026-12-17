@@ -22,6 +22,6 @@ def test_seed_demo_data_is_idempotent(tmp_path: Path) -> None:
         assert db.query(DataSource).count() == 1
         assert db.query(Role).count() == 4
         assert db.query(User).count() == len(DEMO_USERS)
-        assert db.query(MaskingPolicy).count() == 8
+        assert db.query(MaskingPolicy).count() == 11
 
     engine.dispose()

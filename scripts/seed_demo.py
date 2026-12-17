@@ -28,8 +28,11 @@ def seed_demo_data(db: Session) -> None:
         if get_user_by_username(db, username) is None:
             create_user_with_roles(db, username, password, role_names)
 
-    # Baseline demo policies for support & analyst
+    # Baseline demo policies for admin, support & analyst
     baseline_policies = [
+        ("admin", "TAG", "PUBLIC", "ALLOW", None, {}),
+        ("admin", "TAG", "PII_HIGH", "MASK", "PARTIAL_MASK", {"type": "phone"}),
+        ("admin", "TAG", "FINANCIAL_CONFIDENTIAL", "MASK", "NUMERIC_ROUND", {"nearest": 1000}),
         ("support", "TAG", "PUBLIC", "ALLOW", None, {}),
         ("support", "TAG", "PII_HIGH", "MASK", "PARTIAL_MASK", {"type": "phone"}),
         ("support", "COLUMN", "customers.cust_nm", "ALLOW", None, {}),
