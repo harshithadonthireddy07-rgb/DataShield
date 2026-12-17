@@ -161,3 +161,9 @@ def test_numeric_round() -> None:
 
     with pytest.raises(ValueError, match="nearest"):
         mask_value(100, "NUMERIC_ROUND", {"nearest": -10})
+
+
+def test_redact_mask_nulls_option() -> None:
+    """REDACT with mask_nulls=True masks None to prevent NULL vs non-NULL presence leakage."""
+    assert mask_value(None, "REDACT") is None
+    assert mask_value(None, "REDACT", params={"mask_nulls": True}) == "REDACTED"

@@ -207,10 +207,12 @@ def mask_value(
     if method not in SUPPORTED_METHODS:
         raise ValueError(f"Unsupported masking method: {method}")
 
-    if value is None:
-        return None
-
     cfg = params or {}
+
+    if value is None:
+        if method == "REDACT" and cfg.get("mask_nulls"):
+            return "REDACTED"
+        return None
 
     if method == "ALLOW":
         return value

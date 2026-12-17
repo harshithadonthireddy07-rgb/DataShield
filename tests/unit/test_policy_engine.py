@@ -29,7 +29,7 @@ def test_column_policy_overrides_tag_policy() -> None:
     decision = evaluate_column_policy(["support"], "customers", "mob_no", "PII_HIGH", rules)
     assert decision.action == "MASK"
     assert decision.method == "PARTIAL_MASK"
-    assert decision.blocks_inference_clauses is False
+    assert decision.blocks_inference_clauses is True
 
 
 def test_multi_role_deny_wins() -> None:

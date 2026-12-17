@@ -31,7 +31,7 @@ class PolicyDecision:
     @property
     def blocks_inference_clauses(self) -> bool:
         """Return True if column cannot be used in WHERE, ORDER BY, GROUP BY, or JOIN ON."""
-        return self.action == "DENY" or (self.action == "MASK" and self.method == "REDACT")
+        return self.action in {"DENY", "MASK"}
 
 
 def _restrictiveness_rank(action: str, method: str | None) -> int:

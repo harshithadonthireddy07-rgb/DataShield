@@ -112,6 +112,7 @@ def test_alias_obfuscation_cannot_bypass_deny() -> None:
     "inference_sql",
     [
         "SELECT city FROM customers WHERE cust_nm = 'Anita Rao'",
+        "SELECT city FROM customers WHERE mob_no = '9876543210'",
         "SELECT city FROM customers ORDER BY cust_nm DESC",
         "SELECT city FROM customers GROUP BY cust_nm",
         (
