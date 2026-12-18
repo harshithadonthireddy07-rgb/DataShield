@@ -137,3 +137,12 @@
   - `frontend/` & `.streamlit/config.toml` — enterprise UI/UX redesign (`frontend/views/`, `frontend/styles/theme.py`, `frontend/components/ui.py`, `frontend/components/schema_catalog.py`, `frontend/assets/datashield_logo.png`) and removal of pre-saved demo account quick-fill.
   - `scripts/seed_demo.py`, `tests/` — baseline admin policies and expanded unit/integration/security tests.
 - **Verification:** `ruff check .` (0 errors) and `pytest -v` (**86 passed, 0 skipped**).
+
+---
+
+### [2026-12-19] Unauthenticated Login Page Visual Redesign
+- **Action:** Redesigned the unauthenticated Streamlit login screen into a full-viewport (`100vw × 100vh`) 55%/45% split-screen layout while preserving 100% of existing authentication, FastAPI API contracts, session-state keys (`access_token`, `current_user`), error handling, and role-based navigation.
+- **Files Modified:**
+  - `frontend/styles/theme.py` — Added `LOGIN_CSS` and `inject_login_theme()` scoped exclusively to keyed login containers (`.st-key-ds_login_page`, `.st-key-ds_login_left`, `.st-key-ds_login_right`, `.st-key-ds_login_card`), `prefers-reduced-motion` support, and `@media (max-width: 900px)` responsive stacking.
+  - `frontend/app.py` — Updated `_render_unauthenticated_home()` with the navy branding panel, existing `datashield_logo.png`, headline, three feature highlights, inline SVG database-and-shield illustration, and centered login card (`"Sign in securely →"`).
+- **Verification:** `.venv\Scripts\python.exe -m pytest -q` (**92 passed, 0 skipped**) and live browser verification across desktop (`1440×900`), laptop (`1366×768`), and mobile (`390×844`) viewports.
