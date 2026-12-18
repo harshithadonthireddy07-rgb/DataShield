@@ -74,3 +74,22 @@ def test_ui_badges_escape_html_and_map_tones() -> None:
 def test_schema_catalog_covers_all_nine_tables() -> None:
     """UI schema catalog includes all 9 Saffron Bank tables."""
     assert len(SAFFRON_TABLES) == 9
+
+
+def test_frontend_does_not_expose_demo_credentials() -> None:
+    """Frontend UI must not contain pre-saved demo accounts or passwords."""
+    forbidden_strings = (
+        "Pre-Saved Demo Accounts",
+        "Admin@123",
+        "Support@123",
+        "Analyst@123",
+        "Auditor@123",
+        "admin_demo",
+        "support_demo",
+        "analyst_demo",
+        "auditor_demo",
+    )
+    for py_file in Path("frontend").rglob("*.py"):
+        source = py_file.read_text(encoding="utf-8")
+        for secret in forbidden_strings:
+            assert secret not in source, f"{py_file} exposes demo credential string: {secret}"

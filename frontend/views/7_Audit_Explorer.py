@@ -28,7 +28,7 @@ def main() -> None:
 
     with st.container(border=True):
         c1, c2, c3, c4 = st.columns(4)
-        actor = c1.text_input("Actor", placeholder="e.g., support_demo")
+        actor = c1.text_input("Actor", placeholder="Filter by username")
         decision = c2.selectbox(
             "Decision",
             [

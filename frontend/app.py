@@ -48,7 +48,7 @@ def _render_unauthenticated_home() -> None:
                 "Credentials are verified via Argon2id + JWT. Roles are resolved server-side."
             )
             with st.form("login_form"):
-                username = st.text_input("Username", placeholder="e.g., admin_demo")
+                username = st.text_input("Username", placeholder="Enter username")
                 password = st.text_input("Password", type="password", placeholder="Enter password")
                 submitted = st.form_submit_button(
                     "Sign In", type="primary", use_container_width=True
@@ -68,18 +68,6 @@ def _render_unauthenticated_home() -> None:
                     st.rerun()
                 except APIError as exc:
                     st.error(f"Sign-in failed ({exc.status_code}): {exc.detail}")
-
-            with st.expander("Pre-Saved Demo Accounts (Evaluator Quick Reference)"):
-                st.markdown(
-                    """
-                    | Role | Username | Password |
-                    | :--- | :--- | :--- |
-                    | **Admin** | `admin_demo` | `Admin@123` |
-                    | **Support** | `support_demo` | `Support@123` |
-                    | **Analyst** | `analyst_demo` | `Analyst@123` |
-                    | **Auditor** | `auditor_demo` | `Auditor@123` |
-                    """
-                )
 
 
 def home_page() -> None:
