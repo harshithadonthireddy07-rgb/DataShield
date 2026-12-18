@@ -2,6 +2,7 @@
 
 from sqlalchemy.orm import Session
 
+from backend.app.core.config import get_settings
 from backend.app.db.metadata_engine import SessionLocal, init_metadata_db
 from backend.app.db.repositories.auth_repo import (
     create_user_with_roles,
@@ -9,7 +10,10 @@ from backend.app.db.repositories.auth_repo import (
     get_user_by_username,
 )
 from backend.app.db.repositories.policies_repo import upsert_policy
-from backend.app.db.repositories.sources_repo import ensure_default_sqlite_source
+from backend.app.db.repositories.sources_repo import (
+    ensure_default_sqlite_source,
+    ensure_postgres_source,
+)
 
 DEMO_USERS = [
     ("admin_demo", "Admin@123", ["admin"]),
@@ -67,6 +71,8 @@ def main() -> None:
     init_metadata_db()
     with SessionLocal() as db:
         seed_demo_data(db)
+        if get_settings().postgres_target_database_url:
+            ensure_postgres_source(db)
     print("Seeded DataShield demo source, roles, users, and baseline policies.")
 
 

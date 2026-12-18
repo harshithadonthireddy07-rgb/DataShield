@@ -5,7 +5,24 @@ from typing import Any
 
 import httpx
 
-DEFAULT_API_URL = os.getenv("DATASHIELD_API_URL", "http://127.0.0.1:8000").rstrip("/")
+
+def _resolve_default_api_url() -> str:
+    """Resolve backend API URL from environment or Streamlit Cloud secrets."""
+    env_url = os.getenv("DATASHIELD_API_URL")
+    if env_url:
+        return env_url.rstrip("/")
+    try:
+        import streamlit as st
+
+        secret_url = st.secrets.get("DATASHIELD_API_URL")
+        if secret_url:
+            return str(secret_url).rstrip("/")
+    except Exception:
+        pass
+    return "http://127.0.0.1:8000"
+
+
+DEFAULT_API_URL = _resolve_default_api_url()
 
 
 class APIError(RuntimeError):

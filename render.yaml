@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: datashield-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile.backend
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SEED_ON_STARTUP
+        value: "true"
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: HMAC_SECRET_KEY
+        generateValue: true
+      - key: METADATA_DATABASE_URL
+        sync: false
+      - key: POSTGRES_TARGET_DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
