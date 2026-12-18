@@ -59,3 +59,57 @@ class ClassificationReviewUpdate(BaseModel):
     approved_tag: ValidTag
     review_status: ValidReviewStatus = "APPROVED"
     reviewed_by: str = "admin"
+
+
+class ScanRunListItem(BaseModel):
+    """Lightweight scan run summary for historical scan selection."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    source_id: int
+    started_at: datetime
+    completed_at: datetime | None
+    status: str
+    schema_fingerprint: str
+    classification_count: int
+    pending_count: int
+    approved_count: int
+    overridden_count: int
+
+
+class ScanComparisonColumnEntry(BaseModel):
+    """Column entry added or removed between two scans."""
+
+    table_name: str
+    column_name: str
+    proposed_tag: str
+    approved_tag: str | None
+    confidence: float
+    review_status: str
+
+
+class ScanComparisonColumnChange(BaseModel):
+    """Column whose classification, confidence, or review status changed between scans."""
+
+    table_name: str
+    column_name: str
+    base_proposed_tag: str
+    target_proposed_tag: str
+    base_approved_tag: str | None
+    target_approved_tag: str | None
+    base_confidence: float
+    target_confidence: float
+    base_review_status: str
+    target_review_status: str
+
+
+class ScanComparisonResponse(BaseModel):
+    """Diff between two historical discovery scans."""
+
+    base_scan_id: int
+    target_scan_id: int
+    source_id: int
+    added_columns: list[ScanComparisonColumnEntry]
+    removed_columns: list[ScanComparisonColumnEntry]
+    changed_columns: list[ScanComparisonColumnChange]

@@ -8,6 +8,7 @@ from backend.app.api.v1.auth import require_roles
 from backend.app.core.config import get_settings
 from backend.app.db.metadata_engine import get_metadata_db
 from backend.app.db.metadata_models import ColumnClassification, MaskingPolicy, Role, User
+from backend.app.db.repositories.discovery_repo import get_latest_completed_scan_run
 from backend.app.db.repositories.policies_repo import list_policies, upsert_policy
 from backend.app.db.repositories.sources_repo import get_source_by_id
 from backend.app.db.target_engine import create_readonly_target_engine, resolve_source_url
@@ -164,13 +165,17 @@ def simulate_policies(
             comparisons=[],
         )
 
+    latest_scan = get_latest_completed_scan_run(db, source.id)
     class_rows = (
         db.query(ColumnClassification)
         .filter(
             ColumnClassification.source_id == source.id,
+            ColumnClassification.scan_run_id == latest_scan.id,
             ColumnClassification.table_name == actual_table,
         )
         .all()
+        if latest_scan is not None
+        else []
     )
     tag_map = {
         c.column_name.lower(): (

@@ -6,7 +6,11 @@ from sqlalchemy.orm import Session
 from backend.app.api.v1.auth import require_roles
 from backend.app.db.metadata_engine import get_metadata_db
 from backend.app.db.metadata_models import User
-from backend.app.db.repositories.discovery_repo import complete_scan_run, create_scan_run
+from backend.app.db.repositories.discovery_repo import (
+    complete_scan_run,
+    create_scan_run,
+    fail_scan_run,
+)
 from backend.app.db.repositories.sources_repo import get_source_by_id, list_sources
 from backend.app.db.target_engine import resolve_source_url, test_target_connection
 from backend.app.schemas.discovery import ScanRunSummary
@@ -87,15 +91,15 @@ def scan_source(
         ) from exc
 
     scan_run = create_scan_run(db, source.id)
-    scan_output = scan_target_schema(url)
-    classifications = [classify_column(col) for col in scan_output.columns]
-    needs_review_count = sum(1 for item in classifications if item.needs_review)
-
-    tables_cols: dict[str, list[str]] = {}
-    for col in scan_output.columns:
-        tables_cols.setdefault(col.table_name, []).append(col.column_name)
-
     try:
+        scan_output = scan_target_schema(url)
+        classifications = [classify_column(col) for col in scan_output.columns]
+        needs_review_count = sum(1 for item in classifications if item.needs_review)
+
+        tables_cols: dict[str, list[str]] = {}
+        for col in scan_output.columns:
+            tables_cols.setdefault(col.table_name, []).append(col.column_name)
+
         completed = complete_scan_run(
             db=db,
             scan=scan_run,
@@ -112,6 +116,7 @@ def scan_source(
             tables_columns=tables_cols,
             decision="ADMIN_DISCOVERY_SCAN",
             masking_actions={
+                "scan_id": scan_run.id,
                 "tables_scanned": scan_output.table_count,
                 "columns_classified": len(classifications),
                 "needs_review": needs_review_count,
@@ -122,15 +127,18 @@ def scan_source(
         db.commit()
         db.refresh(completed)
     except AuditWriteError as exc:
+        db.rollback()
+        fail_scan_run(db, scan_run.id)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=str(exc),
         ) from exc
     except Exception as exc:
         db.rollback()
+        fail_scan_run(db, scan_run.id)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Failed to commit discovery scan and audit log.",
+            detail="Failed to complete discovery scan and audit log.",
         ) from exc
 
     return ScanRunSummary(

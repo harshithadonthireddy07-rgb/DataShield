@@ -68,8 +68,24 @@ class DataShieldClient:
     def scan_source(self, source_id: int) -> dict[str, Any]:
         return self._request("POST", f"/api/v1/sources/{source_id}/scan")
 
+    def list_scans(
+        self,
+        source_id: int | None = None,
+        status: str | None = None,
+        limit: int = 50,
+    ) -> list[dict[str, Any]]:
+        params: dict[str, Any] = {"limit": limit}
+        if source_id is not None:
+            params["source_id"] = source_id
+        if status:
+            params["status"] = status
+        return self._request("GET", "/api/v1/scans", params=params)
+
     def get_scan(self, scan_id: int) -> dict[str, Any]:
         return self._request("GET", f"/api/v1/scans/{scan_id}")
+
+    def compare_scans(self, base_scan_id: int, target_scan_id: int) -> dict[str, Any]:
+        return self._request("GET", f"/api/v1/scans/{base_scan_id}/compare/{target_scan_id}")
 
     def review_classification(
         self,

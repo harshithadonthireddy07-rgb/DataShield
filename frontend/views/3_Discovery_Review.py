@@ -24,38 +24,97 @@ def main() -> None:
         breadcrumb="GOVERNANCE · DISCOVERY REVIEW",
     )
 
-    default_scan = int(st.session_state.get("last_scan_id", 1))
-    col_id, col_meta = st.columns([1, 3], vertical_alignment="bottom")
-    with col_id:
-        scan_id = st.number_input("Scan ID", min_value=1, value=default_scan, step=1)
+    try:
+        sources = client.list_sources()
+    except APIError as exc:
+        st.error(f"Could not load data sources ({exc.status_code}): {exc.detail}")
+        return
+
+    if not sources:
+        render_empty_state(
+            "No Data Sources Configured",
+            "Configure a target data source before running schema discovery.",
+        )
+        return
+
+    source_options = {f"{s['name']} ({s['dialect']})": s for s in sources}
+    col_src, col_scan = st.columns([1.2, 2], vertical_alignment="bottom")
+    with col_src:
+        selected_src_label = st.selectbox("Data Source", list(source_options.keys()))
+        selected_source = source_options[selected_src_label]
+
+    try:
+        scans = client.list_scans(source_id=selected_source["id"])
+    except APIError as exc:
+        st.error(f"Could not load scan history ({exc.status_code}): {exc.detail}")
+        return
+
+    if not scans:
+        render_empty_state(
+            f"No Discovery Scans for {selected_source['name']}",
+            "Run a schema discovery scan from Governance -> Data Sources first.",
+        )
+        return
+
+    last_scan_id = st.session_state.get("last_scan_id")
+    scan_ids = [s["id"] for s in scans]
+    completed_scans = [s for s in scans if s["status"] == "COMPLETED"]
+    if last_scan_id in scan_ids and next(
+        (s for s in scans if s["id"] == last_scan_id and s["status"] == "COMPLETED"), None
+    ):
+        default_scan_id = last_scan_id
+    elif completed_scans:
+        default_scan_id = completed_scans[0]["id"]
+    else:
+        default_scan_id = scans[0]["id"]
+
+    scan_labels = {
+        s["id"]: (
+            f"Scan #{s['id']} · {s['status']} · "
+            f"{str(s['started_at'])[:19].replace('T', ' ')} UTC · "
+            f"{s['classification_count']} cols"
+        )
+        for s in scans
+    }
+    with col_scan:
+        scan_id = st.selectbox(
+            "Historical Scan",
+            scan_ids,
+            index=scan_ids.index(default_scan_id),
+            format_func=lambda sid: scan_labels[sid],
+        )
 
     try:
         scan = client.get_scan(int(scan_id))
     except APIError as exc:
-        if exc.status_code == 404:
-            render_empty_state(
-                f"Scan #{scan_id} Not Found",
-                "Run a schema discovery scan from Governance -> Data Sources first.",
-            )
-        else:
-            st.error(f"Could not load Scan #{scan_id} ({exc.status_code}): {exc.detail}")
+        st.error(f"Could not load Scan #{scan_id} ({exc.status_code}): {exc.detail}")
         return
 
-    with col_meta:
-        status_badge = badge_html(scan["status"])
-        fp = scan["schema_fingerprint"][:16]
-        st.markdown(
-            f"{status_badge} &nbsp; **Scan #{scan['id']}** · "
-            f"Fingerprint: <code>{fp}...</code>",
-            unsafe_allow_html=True,
-        )
+    status_badge = badge_html(scan["status"])
+    fp = scan["schema_fingerprint"][:16] if scan.get("schema_fingerprint") else "n/a"
+    started = str(scan.get("started_at", ""))[:19].replace("T", " ")
+    completed_at = scan.get("completed_at")
+    completed_str = str(completed_at)[:19].replace("T", " ") if completed_at else "in progress"
+    st.markdown(
+        f"{status_badge} &nbsp; **Scan #{scan['id']}** · Source: `{selected_source['name']}` · "
+        f"Started: `{started} UTC` · Completed: `{completed_str}` · "
+        f"Fingerprint: <code>{fp}...</code>",
+        unsafe_allow_html=True,
+    )
 
     items = scan.get("classifications", [])
     if not items:
-        render_empty_state(
-            "No Columns Attached to This Scan",
-            "If you ran a newer scan on the same source, columns moved to the latest Scan ID.",
-        )
+        if scan["status"] == "FAILED":
+            render_empty_state(
+                f"Scan #{scan['id']} Failed",
+                "This scan did not complete; no classifications were recorded. "
+                "Previous completed scans remain intact.",
+            )
+        else:
+            render_empty_state(
+                f"No Columns Recorded for Scan #{scan['id']}",
+                "No tables or columns were discovered during this scan.",
+            )
         return
 
     pii_count = sum(1 for i in items if (i["approved_tag"] or i["proposed_tag"]) == "PII_HIGH")
@@ -161,6 +220,53 @@ def main() -> None:
                 st.rerun()
             except APIError as exc:
                 st.error(f"Update failed ({exc.status_code}): {exc.detail}")
+
+    other_scans = [s for s in scans if s["id"] != scan["id"]]
+    if other_scans:
+        with st.expander("Compare with Another Historical Scan"):
+            other_ids = [s["id"] for s in other_scans]
+            base_scan_id = st.selectbox(
+                "Baseline Scan to Compare Against",
+                other_ids,
+                format_func=lambda sid: scan_labels[sid],
+                key="compare_base_scan_id",
+            )
+            try:
+                diff = client.compare_scans(int(base_scan_id), int(scan["id"]))
+                c_add, c_rem, c_chg = st.columns(3)
+                c_add.metric("Added Columns", len(diff["added_columns"]))
+                c_rem.metric("Removed Columns", len(diff["removed_columns"]))
+                c_chg.metric("Changed Columns", len(diff["changed_columns"]))
+
+                if diff["added_columns"]:
+                    st.markdown("**Added Columns**")
+                    st.dataframe(
+                        pd.DataFrame(diff["added_columns"]),
+                        use_container_width=True,
+                        hide_index=True,
+                    )
+                if diff["removed_columns"]:
+                    st.markdown("**Removed Columns**")
+                    st.dataframe(
+                        pd.DataFrame(diff["removed_columns"]),
+                        use_container_width=True,
+                        hide_index=True,
+                    )
+                if diff["changed_columns"]:
+                    st.markdown("**Changed Classifications / Review Status**")
+                    st.dataframe(
+                        pd.DataFrame(diff["changed_columns"]),
+                        use_container_width=True,
+                        hide_index=True,
+                    )
+                if (
+                    not diff["added_columns"]
+                    and not diff["removed_columns"]
+                    and not diff["changed_columns"]
+                ):
+                    st.info("No differences detected between the selected scans.")
+            except APIError as exc:
+                st.error(f"Comparison failed ({exc.status_code}): {exc.detail}")
 
 
 main()

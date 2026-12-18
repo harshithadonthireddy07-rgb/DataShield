@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from backend.app.core.config import get_settings
 from backend.app.db.metadata_models import ColumnClassification, DataSource, MaskingPolicy, User
+from backend.app.db.repositories.discovery_repo import get_latest_completed_scan_run
 from backend.app.db.target_engine import (
     create_readonly_target_engine,
     resolve_source_url,
@@ -146,10 +147,16 @@ def build_constrained_sql(
 
 
 def _load_approved_tags(db: Session, source_id: int) -> dict[tuple[str, str], str | None]:
-    """Load approved/overridden tags per (table, column); unreviewed columns stay None (-> DENY)."""
+    """Load approved/overridden tags from the latest COMPLETED scan; unreviewed -> None (DENY)."""
+    latest_scan = get_latest_completed_scan_run(db, source_id)
+    if latest_scan is None:
+        return {}
     rows = (
         db.query(ColumnClassification)
-        .filter(ColumnClassification.source_id == source_id)
+        .filter(
+            ColumnClassification.source_id == source_id,
+            ColumnClassification.scan_run_id == latest_scan.id,
+        )
         .all()
     )
     tags: dict[tuple[str, str], str | None] = {}

@@ -2,7 +2,17 @@
 
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -100,7 +110,14 @@ class ColumnClassification(Base):
 
     __tablename__ = "column_classifications"
     __table_args__ = (
-        UniqueConstraint("source_id", "table_name", "column_name", name="uq_source_table_col"),
+        UniqueConstraint(
+            "scan_run_id",
+            "source_id",
+            "table_name",
+            "column_name",
+            name="uq_scan_source_table_col",
+        ),
+        Index("ix_col_class_source_scan", "source_id", "scan_run_id"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
