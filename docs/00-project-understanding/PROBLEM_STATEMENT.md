@@ -20,7 +20,7 @@
 - **Database Support Provided:** SQLite, PostgreSQL, and MySQL backends.
 - **Data Nature:** All records are strictly synthetic; no real customer data is included.
 
-*(Note: The actual dataset ZIP is not yet in the repository and will be placed in a Git-ignored `data/` directory once obtained.)*
+*(Note: The synthetic Saffron Bank SQLite dataset `data/saffron_bank.db` — 9 tables, 129,260 rows — is placed in the Git-ignored `data/` directory and verified across SQLite and PostgreSQL.)*
 
 ## 5. Official Constraints
 1. **AI / ML Requirement:** **NO** — Regex and rule-based detection by design; NER models are an optional extra.

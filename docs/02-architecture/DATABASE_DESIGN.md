@@ -1,6 +1,6 @@
 # Database Design — DataShield
 
-**Last Updated:** 2026-12-12
+**Last Updated:** 2026-12-18
 
 ## 1. Dual-Database Architecture
 DataShield strictly separates the **Target Bank Database** from the **DataShield Metadata Database**:
@@ -52,6 +52,7 @@ erDiagram
     column_classifications {
         int id PK
         int source_id FK
+        int scan_run_id FK
         string table_name
         string column_name
         string proposed_tag
@@ -86,6 +87,8 @@ erDiagram
         int duration_ms
     }
 ```
+
+> **Historical Scan Snapshots:** `column_classifications` enforces `uq_scan_source_table_col (scan_run_id, source_id, table_name, column_name)` with index `ix_col_class_source_scan` so each `scan_runs` record preserves an independent snapshot for scan-to-scan comparison (`GET /api/v1/scans/{base_scan_id}/compare/{target_scan_id}`). The query gateway resolves approved tags from the latest `COMPLETED` scan.
 
 ## 3. Target Database (Saffron Bank — Verified `data/saffron_bank.db`)
 Verified on **2026-12-13** via read-only inspection (`scripts/inspect_saffron_schema.py`): **9 tables, 129,260 total rows**.

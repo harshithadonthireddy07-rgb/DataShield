@@ -126,4 +126,14 @@
 - **Files modified/created:** `tests/security/test_validation_metrics.py`, `Dockerfile.backend`, `Dockerfile.frontend`, `docker-compose.yml`, `.github/workflows/ci.yml`, `README.md`, `TASK_BREAKDOWN.md`, `PROJECT_TRACKER.md`, `TEST_PLAN_AND_RESULTS.md`, `docs/04-tracking/status-reports/2026-12-17.md`.
 - **Requirements addressed:** `NFR-001`, `NFR-005`, `NFR-006`, `SEC-008`.
 - **Tests performed:** `ruff check .` (0 errors) and `pytest -v` (`74 passed, 0 skipped` in 19.40s).
-- **Remaining:** None — all 29 tasks completed. Ready for judge demonstration.
+- **Remaining:** None — all 29 tasks completed.
+
+### 2026-12-18 — Post-Phase-10 Security Hardening, Discovery Snapshots & Enterprise UI Redesign (`0afb74b..3ea21a8`)
+- **Action:** Hardened query gateway security, added atomic write+audit transactions and historical scan snapshots, and redesigned the Streamlit UI with an enterprise banking theme.
+- **Files Created/Modified:**
+  - `backend/app/db/metadata_models.py`, `backend/app/db/metadata_engine.py`, `backend/app/db/repositories/discovery_repo.py`, `backend/app/api/v1/discovery.py`, `backend/app/schemas/discovery.py` — per-scan `uq_scan_source_table_col` snapshots, `GET /api/v1/scans`, `GET /api/v1/scans/{base_scan_id}/compare/{target_scan_id}`, and atomic `POST /api/v1/scans/{scan_id}/bulk-approve`.
+  - `backend/app/services/policy_engine.py`, `backend/app/services/masking_engine.py`, `backend/app/services/query_executor.py`, `backend/app/db/target_engine.py`, `backend/app/core/config.py`, `backend/app/api/v1/queries.py` — blocked all masked columns (`DENY` and `MASK`) in filter/sort/group/join clauses, added `mask_nulls` for `REDACT`, enforced `ALLOW_RAW_SQL=false` and DB query timeouts (`sqlite_query_deadline` / PostgreSQL `statement_timeout`).
+  - `backend/app/services/audit_service.py`, `backend/app/api/v1/{classifications,policies,sources}.py` — atomic write+audit transactions and auditing for `ADMIN_DISCOVERY_SCAN` and `ADMIN_POLICY_SIMULATION`.
+  - `frontend/` & `.streamlit/config.toml` — enterprise UI/UX redesign (`frontend/views/`, `frontend/styles/theme.py`, `frontend/components/ui.py`, `frontend/components/schema_catalog.py`, `frontend/assets/datashield_logo.png`) and removal of pre-saved demo account quick-fill.
+  - `scripts/seed_demo.py`, `tests/` — baseline admin policies and expanded unit/integration/security tests.
+- **Verification:** `ruff check .` (0 errors) and `pytest -v` (**86 passed, 0 skipped**).

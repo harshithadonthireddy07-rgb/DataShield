@@ -1,12 +1,12 @@
 # Gap Analysis — Official Brief vs. Proposed Architecture
 
-**Last Updated:** 2026-12-12
+**Last Updated:** 2026-12-18
 
 ## 1. Mandatory Official Requirements Coverage
 
 | Official Requirement | Proposed Solution Coverage | Status / Gap |
 | :--- | :--- | :--- |
-| Auto-tag `PII_HIGH` & `FINANCIAL_CONFIDENTIAL` from schema + sample rows | `schema_scanner.py` + `classifier.py` using deterministic regex/dictionaries + bounded samples | **Covered** (Must verify exact column patterns once Saffron Bank SQLite DB is placed in `data/`) |
+| Auto-tag `PII_HIGH` & `FINANCIAL_CONFIDENTIAL` from schema + sample rows | `schema_scanner.py` + `classifier.py` using deterministic regex/dictionaries + bounded samples | **Covered** (Verified against `data/saffron_bank.db` — 9 tables, 129,260 rows) |
 | No AI/ML required (regex & rules by design) | Strictly deterministic rules; zero ML/NER dependencies | **Covered** |
 | Role-based dynamic masking (Redaction, Partial Masking, Hashing) | `masking_engine.py` (Redact, Phone/Card partial, Range Bucket/Round, HMAC-SHA-256) | **Covered** (Added numeric bucketing & rounding per user decision) |
 | Underlying raw tables remain intact & unmodified | Read-only target DB account, `SELECT`-only gateway, separate metadata DB, integrity tests | **Covered** |
@@ -18,7 +18,7 @@
 
 1. **Side-Channel Inference via `WHERE` / `ORDER BY` / `GROUP BY`:**
    - *Gap in initial PDF:* Initial design focused masking/denial on output `SELECT` projections, leaving `WHERE phone = '...'` or `ORDER BY balance DESC` as an inference vector.
-   - *Resolution:* `sql_validator.py` and `column_lineage.py` will inspect all clauses (`WHERE`, `ORDER BY`, `GROUP BY`, `HAVING`, `JOIN ON`) and **reject** queries referencing any column whose effective policy for the user is `DENY` or `REDACT`.
+   - *Resolution:* `sql_validator.py` and `column_lineage.py` inspect all clauses (`WHERE`, `ORDER BY`, `GROUP BY`, `HAVING`, `JOIN ON`) and **reject** queries referencing any column whose effective policy for the user is `DENY` or `MASK` (`REDACT`, `PARTIAL_MASK`, `HMAC_PSEUDONYM`, `NUMERIC_BUCKET`, `NUMERIC_ROUND`).
 2. **Unclassified / Unreviewed Columns:**
    - *Gap in initial PDF:* Needed explicit default for newly discovered or unreviewed columns.
    - *Resolution:* Fail-closed **`DENY` by default** until an Admin reviews and approves the classification.
@@ -28,8 +28,8 @@
 4. **Numeric `FINANCIAL_CONFIDENTIAL` Masking:**
    - *Gap in initial PDF:* Only string partial masks (phone, card) and HMAC were specified.
    - *Resolution:* Added configurable **range bucketing** (e.g., `10k-50k`) and **rounding** (e.g., nearest `1000`), alongside full redaction.
-5. **Unverified Dataset Schema:**
-   - *Remaining Gap:* Exact table names, column names, and foreign keys of the 9 Saffron Bank tables cannot be verified until the dataset ZIP is placed locally in `data/`. Schema-specific rules and templates will be finalized in Phase 2 once `data/saffron_bank.db` is available.
+5. **Verified Dataset Schema:**
+   - *Resolution:* All 9 Saffron Bank tables, column names, row counts (129,260 total rows), and foreign keys have been inspected via `scripts/inspect_saffron_schema.py` and documented in [DATABASE_DESIGN.md](../02-architecture/DATABASE_DESIGN.md).
 
 ## 3. MVP Scope vs. Post-MVP Enhancements
 

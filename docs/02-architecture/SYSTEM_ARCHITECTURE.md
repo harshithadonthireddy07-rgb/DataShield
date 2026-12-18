@@ -1,6 +1,6 @@
 # System Architecture (HLD & LLD) — DataShield
 
-**Last Updated:** 2026-12-12
+**Last Updated:** 2026-12-18
 
 ## 1. High-Level Design (HLD)
 DataShield is structured as a **Modular Monolith** (FastAPI backend + Streamlit frontend) to balance strict security boundaries with hackathon build speed and debuggability.
@@ -47,7 +47,7 @@ DataShield/
 │       ├── api/v1/
 │       │   ├── auth.py              # /login, /me
 │       │   ├── sources.py           # /sources, /test, /scan
-│       │   ├── discovery.py         # /scans/{id}
+│       │   ├── discovery.py         # /scans, /scans/{id}, /compare, /bulk-approve
 │       │   ├── classifications.py   # /classifications/{id}
 │       │   ├── policies.py          # /policies, /simulate
 │       │   ├── queries.py           # /queries/execute, /queries/templates
@@ -68,18 +68,27 @@ DataShield/
 │           ├── masking_engine.py    # Redact, partial, bucket, round, HMAC-SHA-256
 │           └── audit_service.py     # Fail-closed audit writer & query reader
 ├── frontend/
-│   ├── app.py                       # Login, session state, role-aware navigation
-│   ├── pages/                       # Admin, Support/Analyst Workbench, Auditor Explorer
-│   └── components/                  # Reusable API client, tables, role switcher
+│   ├── app.py                       # Login, session state, role-aware st.navigation
+│   ├── assets/                      # Enterprise branding assets (datashield_logo.png)
+│   ├── views/                       # 1_Admin_Dashboard..7_Audit_Explorer
+│   ├── components/                  # api_client, auth_guard, schema_catalog, ui
+│   └── styles/                      # Enterprise banking theme (theme.py)
+├── .streamlit/config.toml           # Streamlit theme configuration
 ├── data/                            # Local synthetic dataset (GITIGNORED)
 ├── tests/
 │   ├── unit/
 │   ├── integration/
 │   └── security/
-├── scripts/                         # Seed demo users/policies, integrity check scripts
+├── scripts/                         # Seed demo users/policies, schema inspection, PG loader
 ├── docs/                            # Project documentation & tracking
+├── .github/workflows/ci.yml         # GitHub Actions CI (ruff + pytest)
+├── Dockerfile.backend
+├── Dockerfile.frontend
+├── docker-compose.yml
 ├── .env.example
 ├── .gitignore
+├── pyproject.toml
 ├── requirements.txt
+├── requirements-dev.txt
 └── README.md
 ```
