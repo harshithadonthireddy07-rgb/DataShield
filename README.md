@@ -2,6 +2,9 @@
 
 **ZENITH 2K26 · Problem Statement `BFSI-01` · Team Ignite (`ZE26B12`, MLR Institute of Technology)**
 
+- **Live Demo (Streamlit Cloud):** https://datashield4all.streamlit.app/
+- **Architecture:** Streamlit Thin Client + FastAPI Security Gateway + Read-Only Target DB (SQLite / PostgreSQL) + Metadata DB
+
 ---
 
 ## 1. What DataShield Does & Problem It Solves
@@ -49,6 +52,34 @@ flowchart TB
 | **Fail-Closed Audit** | `backend/app/services/audit_service.py` | Atomic write+audit transactions and raw-PII-free audit logging (`ALLOWED`, `MASKED`, `DENIED`, `ADMIN_*`). |
 | **Streamlit Frontend** | `frontend/app.py`, `frontend/views/`, `frontend/components/`, `frontend/styles/` | Thin HTTP client with role-filtered `st.navigation`, Admin governance pages, Query Workbench, and Audit Explorer. |
 | **Seed & Utility Scripts** | `scripts/seed_demo.py`, `inspect_saffron_schema.py`, `load_saffron_to_postgres.py` | Idempotent demo seeding, read-only schema inspection, and PostgreSQL data loader. |
+
+### Core API Endpoints
+| Group | Endpoints | Purpose |
+| :--- | :--- | :--- |
+| **Operational & Auth** | `GET /health`, `POST /api/v1/auth/login`, `GET /api/v1/me` | Health check, Argon2id + JWT authentication, server-side role resolution |
+| **Data Sources & Discovery** | `GET /api/v1/sources`, `POST /api/v1/sources/{id}/test`, `POST /api/v1/sources/{id}/scan` | Read-only connectivity check and bounded schema/sample scanning |
+| **Scans & Classifications** | `GET /api/v1/scans`, `GET /api/v1/scans/{id}`, `GET /api/v1/scans/{a}/compare/{b}`, `POST /api/v1/scans/{id}/bulk-approve`, `PATCH /api/v1/classifications/{id}` | Scan history, schema drift comparison, and human-in-the-loop tag review |
+| **Policies & Verification** | `GET /api/v1/policies`, `POST /api/v1/policies`, `POST /api/v1/policies/simulate`, `POST /api/v1/policies/verify` | RBAC masking policy management, dry-run simulation, and security verification |
+| **Query Gateway** | `GET /api/v1/queries/templates`, `POST /api/v1/queries/execute` | AST-validated `SELECT`-only execution with in-memory dynamic masking |
+| **Compliance Audit** | `GET /api/v1/audit` | Fail-closed, raw-PII-free audit log explorer |
+
+### Repository Structure
+```text
+DataShield/
+├── backend/app/            # FastAPI gateway (api/v1, core, db, schemas, services)
+├── frontend/               # Streamlit multi-page thin client (app.py, views/, components/, styles/)
+├── scripts/                # seed_demo.py, inspect_saffron_schema.py, load_saffron_to_postgres.py
+├── tests/                  # unit/, integration/, security/ (92 automated tests)
+├── docs/                   # Architecture, requirements, ADRs, and test reports
+├── data/.gitkeep           # Local synthetic DB directory (saffron_bank.db is gitignored)
+├── Dockerfile.backend      # FastAPI container (supports dynamic $PORT & SEED_ON_STARTUP)
+├── Dockerfile.frontend     # Streamlit container (supports dynamic $PORT)
+├── docker-compose.yml      # Local multi-container stack
+├── render.yaml             # Render Blueprint for FastAPI backend + Neon Postgres
+├── pyproject.toml          # Pytest & Ruff configuration
+├── requirements.txt        # Production runtime dependencies
+└── requirements-dev.txt    # Runtime + test/lint dependencies
+```
 
 ---
 
@@ -112,6 +143,10 @@ Copy `.env.example` to `.env` before running:
    ```powershell
    docker compose up --build
    ```
+5. **Cloud Deployment (Neon Postgres + Render + Streamlit Cloud):**
+   - **Databases:** Load `data/saffron_bank.db` into a PostgreSQL database (e.g., Neon) using `scripts/load_saffron_to_postgres.py` and configure a read-only role for `POSTGRES_TARGET_DATABASE_URL`.
+   - **Backend (Render):** Deploy via [render.yaml](render.yaml) (`SEED_ON_STARTUP="true"`, `METADATA_DATABASE_URL`, `POSTGRES_TARGET_DATABASE_URL`, `CORS_ORIGINS`).
+   - **Frontend (Streamlit Community Cloud):** Deploy `frontend/app.py` with `DATASHIELD_API_URL` set in Streamlit Secrets (live instance: https://datashield4all.streamlit.app/).
 
 ---
 
