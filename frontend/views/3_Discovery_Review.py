@@ -142,14 +142,12 @@ def main() -> None:
             type="secondary",
         ):
             with st.spinner(f"Approving {len(high_conf_pending)} high-confidence columns..."):
-                for item in high_conf_pending:
-                    client.review_classification(
-                        item["id"],
-                        approved_tag=item["proposed_tag"],
-                        review_status="APPROVED",
-                    )
-            st.success(f"Approved {len(high_conf_pending)} high-confidence columns.")
-            st.rerun()
+                try:
+                    res = client.bulk_approve_scan(int(scan["id"]), min_confidence=0.80)
+                    st.success(f"Approved {res['approved_count']} high-confidence columns.")
+                    st.rerun()
+                except APIError as exc:
+                    st.error(f"Bulk approval failed ({exc.status_code}): {exc.detail}")
 
     st.markdown("<div style='height: 0.75rem;'></div>", unsafe_allow_html=True)
 

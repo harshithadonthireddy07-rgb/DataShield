@@ -427,3 +427,34 @@ def test_sqlite_schema_migration_preserves_existing_classifications(tmp_path: Pa
             )
         )
     engine.dispose()
+
+
+def test_bulk_approve_scan_atomic_and_scoped(discovery_client) -> None:
+    """Bulk-approve approves only high-confidence PENDING columns on the target scan."""
+    client, source_id, headers = discovery_client
+
+    s1_id = client.post(f"/api/v1/sources/{source_id}/scan", headers=headers).json()["scan_id"]
+    s2_id = client.post(f"/api/v1/sources/{source_id}/scan", headers=headers).json()["scan_id"]
+
+    bulk_resp = client.post(
+        f"/api/v1/scans/{s2_id}/bulk-approve",
+        json={"min_confidence": 0.80},
+        headers=headers,
+    )
+    assert bulk_resp.status_code == 200
+    body = bulk_resp.json()
+    assert body["scan_id"] == s2_id
+    assert body["approved_count"] >= 1
+
+    s2_cols = client.get(f"/api/v1/scans/{s2_id}", headers=headers).json()["classifications"]
+    for col in s2_cols:
+        if col["confidence"] >= 0.80:
+            assert col["review_status"] == "APPROVED"
+            assert col["approved_tag"] == col["proposed_tag"]
+        else:
+            assert col["review_status"] == "PENDING"
+            assert col["approved_tag"] is None
+
+    # Scan #1 must remain completely untouched
+    s1_cols = client.get(f"/api/v1/scans/{s1_id}", headers=headers).json()["classifications"]
+    assert all(col["review_status"] == "PENDING" for col in s1_cols)

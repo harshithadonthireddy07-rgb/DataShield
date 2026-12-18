@@ -87,6 +87,13 @@ class DataShieldClient:
     def compare_scans(self, base_scan_id: int, target_scan_id: int) -> dict[str, Any]:
         return self._request("GET", f"/api/v1/scans/{base_scan_id}/compare/{target_scan_id}")
 
+    def bulk_approve_scan(self, scan_id: int, min_confidence: float = 0.80) -> dict[str, Any]:
+        return self._request(
+            "POST",
+            f"/api/v1/scans/{scan_id}/bulk-approve",
+            json={"min_confidence": min_confidence},
+        )
+
     def review_classification(
         self,
         classification_id: int,

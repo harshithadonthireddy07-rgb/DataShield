@@ -199,3 +199,31 @@ def update_classification_review(
     else:
         db.flush()
     return record
+
+
+def bulk_approve_scan_classifications(
+    db: Session,
+    scan_id: int,
+    min_confidence: float,
+    reviewed_by: str,
+    commit: bool = True,
+) -> list[ColumnClassification]:
+    """Approve all PENDING columns in a scan meeting the confidence threshold."""
+    records = list(
+        db.query(ColumnClassification)
+        .filter(
+            ColumnClassification.scan_run_id == scan_id,
+            ColumnClassification.review_status == "PENDING",
+            ColumnClassification.confidence >= min_confidence,
+        )
+        .all()
+    )
+    for rec in records:
+        rec.approved_tag = rec.proposed_tag
+        rec.review_status = "APPROVED"
+        rec.reviewed_by = reviewed_by
+    if commit:
+        db.commit()
+    else:
+        db.flush()
+    return records

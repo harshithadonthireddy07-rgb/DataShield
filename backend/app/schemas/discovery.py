@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 ValidTag = Literal["PII_HIGH", "FINANCIAL_CONFIDENTIAL", "PUBLIC"]
 ValidReviewStatus = Literal["PENDING", "APPROVED", "OVERRIDDEN"]
@@ -113,3 +113,16 @@ class ScanComparisonResponse(BaseModel):
     added_columns: list[ScanComparisonColumnEntry]
     removed_columns: list[ScanComparisonColumnEntry]
     changed_columns: list[ScanComparisonColumnChange]
+
+
+class BulkApproveRequest(BaseModel):
+    """Payload to bulk-approve high-confidence pending columns in a scan."""
+
+    min_confidence: float = Field(default=0.80, ge=0.0, le=1.0)
+
+
+class BulkApproveResponse(BaseModel):
+    """Summary returned after bulk-approving a scan's pending columns."""
+
+    scan_id: int
+    approved_count: int
