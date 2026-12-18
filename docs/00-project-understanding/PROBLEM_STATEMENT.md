@@ -7,7 +7,7 @@
 - **Track / Domain:** BFSI (Banking, Financial Services, and Insurance)
 - **Problem ID:** `BFSI-01`
 - **Title:** Smart Data Masking System for PII Protection
-- **Team:** Team Ignite (`T-0123`, MLR Institute of Technology)
+- **Team:** Team Ignite (`ZE26B12`, MLR Institute of Technology)
 
 ## 2. Official Objective
 > "Security and database engineering: auto-tag sensitive columns from schema and sample rows, then mask query results by user role without changing the stored data."
