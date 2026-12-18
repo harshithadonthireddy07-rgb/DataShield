@@ -123,7 +123,7 @@ Run the linter and full automated test suite (unit, integration, and security te
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-### Test Suite Coverage (`87 passed`)
+### Test Suite Coverage (`92 passed`)
 - **`tests/unit/`:** Classifier rules, masking functions & `NULL`/edge cases, deny-wins policy engine, frontend DB-isolation & navigation guards, idempotent demo seeding.
 - **`tests/integration/`:** Read-only target DB enforcement, discovery scan & review API, Argon2id/JWT auth & RBAC, atomic write+audit rollback, end-to-end query gateway, and SQLite/PostgreSQL parity (`test_postgres_parity.py`).
 - **`tests/security/`:** SQLGlot bypass rejection (`INSERT`/`UPDATE`/`DELETE`/DDL, stacked queries, `SELECT *`, CTEs, subqueries, `UNION`), `WHERE`/`ORDER BY`/`GROUP BY` existence-inference blocking, precision/recall (`>= 90%`), zero raw PII in audit logs, and latency checks.

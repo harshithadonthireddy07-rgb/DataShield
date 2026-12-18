@@ -117,3 +117,48 @@ def test_policies_crud_admin_only(auth_client: TestClient) -> None:
     )
     assert list_resp.status_code == 200
     assert len(list_resp.json()) == 1
+
+
+def test_policy_verify_endpoint_enforces_rbac_and_checks(auth_client: TestClient) -> None:
+    """POST /api/v1/policies/verify requires admin and returns pass/fail security checks."""
+    admin_token = _login(auth_client, "admin_user", "AdminPass!123")
+    support_token = _login(auth_client, "support_user", "SupportPass!123")
+
+    valid_payload = {
+        "role_name": "support",
+        "target_type": "TAG",
+        "target_value": "PII_HIGH",
+        "action": "MASK",
+        "method": "PARTIAL_MASK",
+        "params": {"type": "phone"},
+    }
+    forbidden = auth_client.post(
+        "/api/v1/policies/verify",
+        json=valid_payload,
+        headers={"Authorization": f"Bearer {support_token}"},
+    )
+    assert forbidden.status_code == 403
+
+    ok_resp = auth_client.post(
+        "/api/v1/policies/verify",
+        json=valid_payload,
+        headers={"Authorization": f"Bearer {admin_token}"},
+    )
+    assert ok_resp.status_code == 200
+    assert ok_resp.json()["passed"] is True
+    assert ok_resp.json()["preview"]["masked_output"] == "98XXXXXX10"
+
+    bad_auditor = auth_client.post(
+        "/api/v1/policies/verify",
+        json={
+            "role_name": "auditor",
+            "target_type": "TAG",
+            "target_value": "PUBLIC",
+            "action": "ALLOW",
+            "method": None,
+            "params": {},
+        },
+        headers={"Authorization": f"Bearer {admin_token}"},
+    )
+    assert bad_auditor.status_code == 200
+    assert bad_auditor.json()["passed"] is False

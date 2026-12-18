@@ -22,6 +22,7 @@ All endpoints (except `/health` and `/api/v1/auth/login`) require a valid `Autho
 | `GET /api/v1/policies` | List masking policies | `admin` | `[{ id, role, target_type, target_value, action, method, params }]` |
 | `POST /api/v1/policies` | Create or update a masking policy | `admin` | Req: policy payload -> Resp: saved policy (audited) |
 | `POST /api/v1/policies/simulate` | Preview masking on sample row across roles (audited) | `admin` | Req: `{ source_id, table, roles }` -> Resp: per-role masked preview |
+| `POST /api/v1/policies/verify` | Run deterministic security checks on candidate policy before activation (audited) | `admin` | Req: policy payload -> Resp: `{ passed, checks, preview }` |
 | `GET /api/v1/queries/templates` | List pre-approved query templates for workbench | `support`, `analyst`, `admin` | `[{ id, name, description, params_schema }]` |
 | `POST /api/v1/queries/execute` | Execute template or constrained builder query through gateway (`ALLOW_RAW_SQL=false` rejects raw SQL) | `support`, `analyst`, `admin` | Req: `{ source_id, template_id / query_spec, params }` -> Resp: `{ columns, rows, masking_applied, audit_id }` |
 | `GET /api/v1/audit` | Search/filter audit events (no raw PII) | `admin`, `auditor` | Query: `actor, role, decision, from, to` -> Resp: `[audit_events]` |

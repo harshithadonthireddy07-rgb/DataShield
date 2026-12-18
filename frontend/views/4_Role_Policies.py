@@ -128,7 +128,7 @@ def main() -> None:
             "Priority (lower number = higher priority)", min_value=1, max_value=1000, value=100
         )
 
-        if st.button("Save Policy Rule", type="primary"):
+        if st.button("Verify & Activate Policy", type="primary"):
             if not target_value.strip():
                 st.error("Target Column is required when Target Type is COLUMN.")
                 return
@@ -143,9 +143,34 @@ def main() -> None:
                 "enabled": True,
             }
             try:
+                verification = client.verify_policy(payload)
+            except APIError as exc:
+                st.error(f"Verification failed ({exc.status_code}): {exc.detail}")
+                return
+
+            for chk in verification.get("checks", []):
+                if chk["status"] == "PASS":
+                    st.success(f"**{chk['name']}**: {chk['detail']}")
+                elif chk["status"] == "WARN":
+                    st.warning(f"**{chk['name']}**: {chk['detail']}")
+                else:
+                    st.error(f"**{chk['name']}**: {chk['detail']}")
+
+            preview = verification.get("preview") or {}
+            if preview:
+                st.caption(
+                    f"Synthetic preview ({preview.get('sample_type', 'sample')}): "
+                    f"`{preview.get('masked_output')}`"
+                )
+
+            if not verification.get("passed"):
+                st.error("Activation blocked: resolve failing security checks above.")
+                return
+
+            try:
                 saved = client.upsert_policy(payload)
                 st.success(
-                    f"Saved policy #{saved['id']}: {saved['role_name']} -> "
+                    f"Verified & activated policy #{saved['id']}: {saved['role_name']} -> "
                     f"{saved['target_value']} ({saved['action']})"
                 )
                 st.rerun()

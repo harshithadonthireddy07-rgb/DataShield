@@ -17,10 +17,13 @@ from backend.app.schemas.policies import (
     PolicySimulateRequest,
     PolicySimulateResponse,
     PolicyUpsertRequest,
+    PolicyVerifyCheck,
+    PolicyVerifyResponse,
 )
 from backend.app.services.audit_service import AuditWriteError, record_audit_event
 from backend.app.services.masking_engine import mask_value
 from backend.app.services.policy_engine import evaluate_column_policy, rules_from_orm
+from backend.app.services.policy_verifier import verify_candidate_policy
 
 router = APIRouter(prefix="/api/v1/policies", tags=["policies"])
 
@@ -242,4 +245,64 @@ def simulate_policies(
         source_id=source.id,
         table_name=actual_table,
         comparisons=comparisons,
+    )
+
+
+@router.post("/verify", response_model=PolicyVerifyResponse)
+def verify_policy_change(
+    payload: PolicyUpsertRequest,
+    db: Session = Depends(get_metadata_db),
+    admin_user: User = Depends(require_roles("admin")),
+) -> PolicyVerifyResponse:
+    """Run deterministic security checks on a candidate policy before activation (Admin only)."""
+    role = db.query(Role).filter(Role.role_name == payload.role_name).first()
+    if role is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Role '{payload.role_name}' not found.",
+        )
+
+    settings = get_settings()
+    result = verify_candidate_policy(
+        role_name=payload.role_name,
+        target_type=payload.target_type,
+        target_value=payload.target_value,
+        action=payload.action,
+        method=payload.method,
+        params=payload.params,
+        priority=payload.priority,
+        enabled=payload.enabled,
+        hmac_secret=settings.hmac_secret_key,
+    )
+
+    try:
+        record_audit_event(
+            db,
+            actor=admin_user.username,
+            roles=[r.role_name for r in admin_user.roles],
+            source_name="metadata",
+            query_or_action=(
+                f"POLICY_VERIFY:{payload.role_name}:{payload.target_type}:{payload.target_value}"
+            ),
+            tables_columns={"policy_target": [payload.target_value]},
+            decision="ADMIN_POLICY_VERIFICATION",
+            masking_actions={
+                "action": payload.action,
+                "method": payload.method,
+                "passed": result.passed,
+            },
+        )
+    except AuditWriteError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+
+    return PolicyVerifyResponse(
+        passed=result.passed,
+        checks=[
+            PolicyVerifyCheck(name=c.name, status=c.status, detail=c.detail)
+            for c in result.checks
+        ],
+        preview=result.preview,
     )

@@ -116,6 +116,9 @@ class DataShieldClient:
     def simulate_policy(self, payload: dict[str, Any]) -> dict[str, Any]:
         return self._request("POST", "/api/v1/policies/simulate", json=payload)
 
+    def verify_policy(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return self._request("POST", "/api/v1/policies/verify", json=payload)
+
     def list_query_templates(self) -> list[dict[str, Any]]:
         return self._request("GET", "/api/v1/queries/templates")
 

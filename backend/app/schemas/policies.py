@@ -59,3 +59,19 @@ class PolicySimulateResponse(BaseModel):
     source_id: int
     table_name: str
     comparisons: list[dict[str, Any]]
+
+
+class PolicyVerifyCheck(BaseModel):
+    """Single deterministic check result for a candidate policy."""
+
+    name: str
+    status: Literal["PASS", "WARN", "FAIL"]
+    detail: str
+
+
+class PolicyVerifyResponse(BaseModel):
+    """Verification checklist and synthetic preview for a candidate policy."""
+
+    passed: bool
+    checks: list[PolicyVerifyCheck]
+    preview: dict[str, Any]
