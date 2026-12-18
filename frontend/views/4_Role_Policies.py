@@ -13,8 +13,11 @@ def _build_guided_params(method: str) -> dict:
     if method == "PARTIAL_MASK":
         mask_type = st.selectbox(
             "Partial Mask Format",
-            ["phone", "card", "email"],
-            help="phone: 98XXXXXX10 | card: 4111-XXXX-XXXX-1111 | email: a***@domain",
+            ["phone", "card", "email", "text"],
+            help=(
+                "phone: 98XXXXXX10 | card: 4111-XXXX-XXXX-1111 | "
+                "email: a***@domain | text: inline free-text PII"
+            ),
         )
         return {"type": mask_type}
     if method == "NUMERIC_BUCKET":

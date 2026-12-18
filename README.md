@@ -123,7 +123,7 @@ Run the linter and full automated test suite (unit, integration, and security te
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-### Test Suite Coverage (`86 passed`)
+### Test Suite Coverage (`87 passed`)
 - **`tests/unit/`:** Classifier rules, masking functions & `NULL`/edge cases, deny-wins policy engine, frontend DB-isolation & navigation guards, idempotent demo seeding.
 - **`tests/integration/`:** Read-only target DB enforcement, discovery scan & review API, Argon2id/JWT auth & RBAC, atomic write+audit rollback, end-to-end query gateway, and SQLite/PostgreSQL parity (`test_postgres_parity.py`).
 - **`tests/security/`:** SQLGlot bypass rejection (`INSERT`/`UPDATE`/`DELETE`/DDL, stacked queries, `SELECT *`, CTEs, subqueries, `UNION`), `WHERE`/`ORDER BY`/`GROUP BY` existence-inference blocking, precision/recall (`>= 90%`), zero raw PII in audit logs, and latency checks.
@@ -161,7 +161,7 @@ All application code in `backend/`, `frontend/`, `scripts/`, and `tests/` was wr
 
 1. **MVP SQL Subset:** The gateway intentionally restricts queries to single-statement `SELECT`s with explicit columns and `INNER JOIN`s (`CTEs`, subqueries, `UNION`, `LEFT/OUTER JOIN`, and `SELECT *` are rejected).
 2. **Pseudonymisation vs. Anonymisation:** `HMAC_PSEUDONYM` uses keyed HMAC-SHA-256 for deterministic joinability; tokens remain linkable across queries while `HMAC_SECRET_KEY` is unchanged, and rotating the key changes future tokens.
-3. **Free-Text Columns:** Unstructured text columns (e.g., `support_tickets.ticket_text`, `loan_applications.remarks`) with embedded PII patterns are flagged for Admin review rather than performing inline NLP entity redaction inside free-text strings.
+3. **Free-Text Columns:** Unstructured text columns (e.g., `support_tickets.ticket_text`, `loan_applications.remarks`) with embedded PII patterns are flagged for Admin review and support deterministic inline regex masking (`PARTIAL_MASK` with `{"type": "text"}` for card, email, phone, PAN, and Aadhaar); unstructured person names/addresses without fixed patterns rely on column-level `REDACT`/`DENY`.
 4. **Column-Level Masking vs. Row-Level Existence:** Dynamic column masking protects column values, not whether a row exists in a table (hiding row existence requires Row-Level Security or `DENY` on the table/columns).
 5. **Single-Process Login Rate Limiter:** `LoginRateLimiter` stores failed attempts in process memory (`backend/app/core/security.py`), which resets on server restart and is not shared across multiple backend replicas.
 

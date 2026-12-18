@@ -167,3 +167,27 @@ def test_redact_mask_nulls_option() -> None:
     """REDACT with mask_nulls=True masks None to prevent NULL vs non-NULL presence leakage."""
     assert mask_value(None, "REDACT") is None
     assert mask_value(None, "REDACT", params={"mask_nulls": True}) == "REDACTED"
+
+
+def test_partial_mask_free_text_inline() -> None:
+    """PARTIAL_MASK with type='text' masks embedded PII entities inline while preserving context."""
+    sample = (
+        "Card 5105105184750255 disputed; call +91 9876543210 or 9876543210, "
+        "email anita.rao@bank.com. PAN FSRPS0000G, Aadhaar 1234 5678 9012."
+    )
+    masked = mask_value(sample, "PARTIAL_MASK", {"type": "text"})
+    assert "Card 5105-XXXX-XXXX-0255 disputed;" in masked
+    assert "91XXXXXXXX10" in masked
+    assert "98XXXXXX10" in masked
+    assert "a***@bank.com" in masked
+    assert "[PAN_REDACTED]" in masked
+    assert "[AADHAAR_REDACTED]" in masked
+    assert "5105105184750255" not in masked
+    assert "9876543210" not in masked
+    assert "anita.rao@bank.com" not in masked
+    assert "FSRPS0000G" not in masked
+    assert "1234 5678 9012" not in masked
+
+    clean = "The staff at the Mumbai branch were very helpful in closing my FD."
+    assert mask_value(clean, "PARTIAL_MASK", {"type": "text"}) == clean
+    assert mask_value(None, "PARTIAL_MASK", {"type": "text"}) is None

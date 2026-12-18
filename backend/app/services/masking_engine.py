@@ -3,6 +3,7 @@
 import hashlib
 import hmac
 import math
+import re
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
@@ -53,6 +54,24 @@ def _mask_email(value: Any) -> str:
     return f"{local[0]}***@{domain}"
 
 
+_FREE_TEXT_CARD_RE = re.compile(r"(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)")
+_FREE_TEXT_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+_FREE_TEXT_AADHAAR_RE = re.compile(r"(?<!\d)\d{4}[- ]?\d{4}[- ]?\d{4}(?!\d)")
+_FREE_TEXT_PHONE_RE = re.compile(r"(?<!\d)(?:\+91[- ]?)?[6-9]\d{9}(?!\d)")
+_FREE_TEXT_PAN_RE = re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b")
+
+
+def _mask_free_text(value: Any) -> str:
+    """Mask embedded card, email, Aadhaar, phone, and PAN entities inline within free text."""
+    text = str(value)
+    text = _FREE_TEXT_CARD_RE.sub(lambda m: _mask_card(m.group(0)), text)
+    text = _FREE_TEXT_EMAIL_RE.sub(lambda m: _mask_email(m.group(0)), text)
+    text = _FREE_TEXT_AADHAAR_RE.sub("[AADHAAR_REDACTED]", text)
+    text = _FREE_TEXT_PHONE_RE.sub(lambda m: _mask_phone(m.group(0)), text)
+    text = _FREE_TEXT_PAN_RE.sub("[PAN_REDACTED]", text)
+    return text
+
+
 def _partial_mask(value: Any, params: dict[str, Any]) -> str:
     """Dispatch PARTIAL_MASK according to params['type']."""
     raw_type = params.get("type", "default")
@@ -63,6 +82,8 @@ def _partial_mask(value: Any, params: dict[str, Any]) -> str:
         return _mask_card(value)
     if mask_type == "email":
         return _mask_email(value)
+    if mask_type == "text":
+        return _mask_free_text(value)
     return "REDACTED"
 
 

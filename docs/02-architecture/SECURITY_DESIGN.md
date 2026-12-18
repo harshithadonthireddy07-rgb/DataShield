@@ -29,6 +29,7 @@
   - *Phone:* Keep first 2 and last 2 digits (`9876543210` -> `98XXXXXX10`).
   - *Card:* Keep first 4 and last 4 digits (`4111111111111111` -> `4111-XXXX-XXXX-1111`).
   - *Email:* Mask local part (`anita.rao@bank.com` -> `a***@bank.com`).
+  - *Text (`type: "text"`):* Inline deterministic regex masking for embedded cards, emails, phones, PAN (`[PAN_REDACTED]`), and Aadhaar (`[AADHAAR_REDACTED]`) inside free-text fields.
 - **`NUMERIC_BUCKET`:** Map numeric values into configurable range buckets (e.g., `0-10,000`, `10,000-50,000`, `50,000+`).
 - **`NUMERIC_ROUND`:** Round numeric values to a configurable precision (e.g., nearest `1,000`).
 - **`HMAC_PSEUDONYM`:** `HMAC-SHA-256(HMAC_SECRET_KEY, str(value))` truncated to a 16-hex token (e.g., `ps_a1b2c3d4e5f60718`).
