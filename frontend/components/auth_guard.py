@@ -1,12 +1,15 @@
 """Shared Streamlit session, theme injection, and role-display guard helpers."""
 
 import html
+from pathlib import Path
 
 import streamlit as st
 
 from frontend.components.api_client import DataShieldClient
 from frontend.components.ui import badge_html
 from frontend.styles.theme import inject_theme
+
+LOGO_PATH = Path(__file__).resolve().parent.parent / "assets" / "datashield_logo.png"
 
 
 def get_client() -> DataShieldClient:
@@ -16,18 +19,21 @@ def get_client() -> DataShieldClient:
 
 
 def render_sidebar_session() -> None:
-    """Inject global theme and render authenticated user session card in sidebar."""
+    """Inject global theme, DataShield logo, and authenticated user session card in sidebar."""
     inject_theme()
+    if LOGO_PATH.exists():
+        st.logo(str(LOGO_PATH))
+
     user = st.session_state.get("current_user")
     with st.sidebar:
         st.markdown(
             """
-            <div style="margin-bottom: 0.75rem;">
-                <div style="font-size: 1.15rem; font-weight: 700; color: #0F172A;">
+            <div style="margin-bottom: 0.65rem;">
+                <div style="font-size: 1.05rem; font-weight: 700; color: #102A43;">
                     DataShield
                 </div>
-                <div style="font-size: 0.75rem; color: #64748B;">
-                    Dynamic Data Masking Gateway
+                <div style="font-size: 0.74rem; color: #64748B;">
+                    Enterprise Data Masking Gateway
                 </div>
             </div>
             """,
@@ -35,14 +41,14 @@ def render_sidebar_session() -> None:
         )
         if user:
             roles = user.get("roles", [])
-            badges = " ".join(badge_html(r.upper(), "info") for r in roles) or badge_html("NONE")
+            badges = " ".join(badge_html(r.upper()) for r in roles) or badge_html("NONE")
             safe_user = html.escape(str(user["username"]))
             st.markdown(
                 f"""
                 <div class="ds-session-card">
                     <div class="ds-session-user">{safe_user}</div>
-                    <div class="ds-session-meta">Server-resolved role</div>
-                    <div style="margin-top: 0.4rem;">{badges}</div>
+                    <div class="ds-session-meta">Server-resolved RBAC · FastAPI JWT</div>
+                    <div style="margin-top: 0.45rem;">{badges}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,

@@ -1,13 +1,47 @@
-"""Audit Explorer page — read-only compliance inspection (zero raw PII)."""
+"""Audit Explorer — compliance trail with date/actor/role/decision filters (zero raw PII)."""
 
+import html
 import json
+from datetime import datetime
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
 from frontend.components.api_client import APIError
 from frontend.components.auth_guard import require_authenticated_page
-from frontend.components.ui import render_empty_state, render_kpi_card, render_page_header
+from frontend.components.ui import (
+    badge_html,
+    render_empty_state,
+    render_kpi_card,
+    render_page_header,
+    render_section_header,
+)
+
+
+def _chart_audit_timeline(events: list[dict]) -> alt.Chart:
+    """Build an Altair stacked bar chart of audit decisions by UTC date."""
+    rows = []
+    for ev in events:
+        ts_str = str(ev.get("timestamp", ""))[:10]
+        rows.append({"Date": ts_str, "Decision": ev.get("decision", "UNKNOWN")})
+    df = pd.DataFrame(rows)
+    agg = df.groupby(["Date", "Decision"], as_index=False).size().rename(columns={"size": "Events"})
+    color_scale = alt.Scale(
+        domain=["ALLOWED", "MASKED", "DENIED"],
+        range=["#059669", "#D97706", "#DC2626"],
+    )
+    return (
+        alt.Chart(agg)
+        .mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3)
+        .encode(
+            x=alt.X("Date:N", title="UTC Date", axis=alt.Axis(labelAngle=0)),
+            y=alt.Y("Events:Q", title="Events"),
+            color=alt.Color("Decision:N", scale=color_scale, legend=alt.Legend(orient="bottom")),
+            tooltip=["Date:N", "Decision:N", "Events:Q"],
+        )
+        .properties(height=200)
+    )
 
 
 def main() -> None:
@@ -29,7 +63,8 @@ def main() -> None:
     with st.container(border=True):
         c1, c2, c3, c4 = st.columns(4)
         actor = c1.text_input("Actor", placeholder="Filter by username")
-        decision = c2.selectbox(
+        role_filter = c2.selectbox("Role Filter", ["ALL", "support", "analyst", "auditor", "admin"])
+        decision = c3.selectbox(
             "Decision",
             [
                 "ALL",
@@ -42,8 +77,13 @@ def main() -> None:
                 "ADMIN_POLICY_SIMULATION",
             ],
         )
-        source_name = c3.text_input("Source Name", placeholder="e.g., saffron_bank_sqlite")
-        limit = c4.number_input("Max Rows", min_value=10, max_value=500, value=100, step=10)
+        source_name = c4.text_input("Source Name", placeholder="e.g., saffron_bank_sqlite")
+
+        d1, d2, d3 = st.columns([1.2, 1.2, 1])
+        use_date_filter = d1.checkbox("Filter by UTC Date Range", value=False)
+        start_date = d2.date_input("From Date (UTC)", disabled=not use_date_filter)
+        end_date = d3.date_input("To Date (UTC)", disabled=not use_date_filter)
+        limit = st.slider("Max Events to Fetch", min_value=25, max_value=500, value=150, step=25)
 
     try:
         events = client.list_audit_events(
@@ -55,6 +95,22 @@ def main() -> None:
     except APIError as exc:
         st.error(f"Failed to load audit events ({exc.status_code}): {exc.detail}")
         return
+
+    if role_filter != "ALL":
+        events = [
+            e for e in events if role_filter.lower() in str(e.get("roles_snapshot", "")).lower()
+        ]
+
+    if use_date_filter:
+        filtered_by_date = []
+        for e in events:
+            try:
+                ev_date = datetime.fromisoformat(str(e["timestamp"]).replace("Z", "+00:00")).date()
+            except ValueError:
+                continue
+            if start_date <= ev_date <= end_date:
+                filtered_by_date.append(e)
+        events = filtered_by_date
 
     if not events:
         render_empty_state(
@@ -69,16 +125,21 @@ def main() -> None:
 
     k1, k2, k3, k4 = st.columns(4)
     with k1:
-        render_kpi_card("Matching Events", len(events))
+        render_kpi_card("Matching Events", len(events), "Filtered audit records", tone="navy")
     with k2:
-        render_kpi_card("Allowed", allowed_cnt)
+        render_kpi_card("Allowed", allowed_cnt, "Unmasked permitted", tone="success")
     with k3:
-        render_kpi_card("Masked", masked_cnt)
+        render_kpi_card("Masked", masked_cnt, "Protected at gateway", tone="warning")
     with k4:
-        render_kpi_card("Denied / Blocked", denied_cnt)
+        render_kpi_card("Denied / Blocked", denied_cnt, "Policy or SQL guard", tone="danger")
 
     st.markdown("<div style='height: 0.75rem;'></div>", unsafe_allow_html=True)
 
+    with st.container(border=True):
+        st.markdown("**Audit Decision Activity**")
+        st.altair_chart(_chart_audit_timeline(events), use_container_width=True)
+
+    render_section_header("Audit Event Log")
     table_rows = [
         {
             "ID": e["id"],
@@ -93,14 +154,29 @@ def main() -> None:
         }
         for e in events
     ]
-    st.dataframe(pd.DataFrame(table_rows), use_container_width=True, hide_index=True)
+    st.dataframe(
+        pd.DataFrame(table_rows),
+        use_container_width=True,
+        hide_index=True,
+        column_config={
+            "Rows": st.column_config.NumberColumn("Rows", format="%d"),
+            "Latency (ms)": st.column_config.NumberColumn("Latency (ms)", format="%d ms"),
+        },
+    )
 
-    with st.expander("Inspect Event Details"):
+    with st.container(border=True):
+        st.markdown("#### Inspect Event Details")
         ev_map = {
             f"#{e['id']} · {e['actor']} · {e['decision']} ({str(e['timestamp'])[:19]})": e
             for e in events
         }
-        selected_ev = ev_map[st.selectbox("Select Event", list(ev_map.keys()))]
+        selected_ev = ev_map[st.selectbox("Select Audit Event", list(ev_map.keys()))]
+        st.markdown(
+            f"Decision: {badge_html(selected_ev['decision'])} &nbsp; "
+            f"Actor: <code>{html.escape(selected_ev['actor'])}</code> &nbsp; "
+            f"Roles: <code>{html.escape(selected_ev['roles_snapshot'])}</code>",
+            unsafe_allow_html=True,
+        )
         d1, d2 = st.columns(2)
         with d1:
             st.markdown("**Tables & Columns Referenced**")

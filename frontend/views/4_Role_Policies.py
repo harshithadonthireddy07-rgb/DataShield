@@ -5,7 +5,7 @@ import streamlit as st
 
 from frontend.components.api_client import APIError
 from frontend.components.auth_guard import require_authenticated_page
-from frontend.components.ui import render_empty_state, render_page_header
+from frontend.components.ui import render_empty_state, render_page_header, render_section_header
 
 
 def _build_guided_params(method: str) -> dict:
@@ -47,6 +47,7 @@ def main() -> None:
             "Precedence: Column > Tag · Multi-role & tie-break: Deny-wins."
         ),
         breadcrumb="GOVERNANCE · ROLE POLICIES",
+        badge="ADMIN",
     )
 
     tabs = st.tabs(["All Roles", "support", "analyst", "auditor", "admin"])
@@ -75,15 +76,25 @@ def main() -> None:
                     }
                     for p in policies
                 ]
-                st.dataframe(pd.DataFrame(display), use_container_width=True, hide_index=True)
+                st.dataframe(
+                    pd.DataFrame(display),
+                    use_container_width=True,
+                    hide_index=True,
+                    column_config={
+                        "Priority": st.column_config.NumberColumn("Priority", format="%d"),
+                    },
+                )
             else:
                 render_empty_state(
                     "No Policies Configured",
                     "Use the Guided Policy Builder below to add a masking rule.",
                 )
 
+    render_section_header(
+        "Guided Policy Builder",
+        "Create or update a tag-level or column-level rule without editing raw JSON.",
+    )
     with st.container(border=True):
-        st.markdown("#### Guided Policy Builder")
         c1, c2, c3 = st.columns(3)
         role_name = c1.selectbox("Role", ["support", "analyst", "auditor", "admin"])
         target_type = c2.selectbox("Target Type", ["TAG", "COLUMN"])

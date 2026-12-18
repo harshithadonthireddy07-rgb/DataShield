@@ -1,10 +1,17 @@
 """Data Sources page — test read-only connectivity and trigger bounded schema scans."""
 
+import html
+
 import streamlit as st
 
 from frontend.components.api_client import APIError
 from frontend.components.auth_guard import require_authenticated_page
-from frontend.components.ui import badge_html, render_empty_state, render_page_header
+from frontend.components.ui import (
+    badge_html,
+    render_empty_state,
+    render_kpi_card,
+    render_page_header,
+)
 
 
 def main() -> None:
@@ -16,6 +23,7 @@ def main() -> None:
             "All connections are strictly read-only and resolved server-side."
         ),
         breadcrumb="GOVERNANCE · DATA SOURCES",
+        badge="ADMIN",
     )
 
     try:
@@ -31,6 +39,17 @@ def main() -> None:
         )
         return
 
+    enabled_cnt = sum(1 for s in sources if s.get("enabled"))
+    k1, k2 = st.columns(2)
+    with k1:
+        render_kpi_card(
+            "Configured Sources", len(sources), "Registered in metadata DB", tone="navy"
+        )
+    with k2:
+        render_kpi_card("Enabled Sources", enabled_cnt, "Read-only gateway active", tone="teal")
+
+    st.markdown("<div style='height: 0.75rem;'></div>", unsafe_allow_html=True)
+
     for src in sources:
         with st.container(border=True):
             c1, c2, c3 = st.columns([3, 1.1, 1.2], vertical_alignment="center")
@@ -41,7 +60,7 @@ def main() -> None:
                     "success" if src["enabled"] else "neutral",
                 )
                 st.markdown(
-                    f"**{src['name']}** &nbsp;{dialect_badge} &nbsp;{status_badge}",
+                    f"**{html.escape(src['name'])}** &nbsp;{dialect_badge} &nbsp;{status_badge}",
                     unsafe_allow_html=True,
                 )
                 st.caption(f"Source ID: `{src['id']}` · Read-only gateway enforcement")
