@@ -1,5 +1,6 @@
 """DataShield Streamlit entrypoint — enterprise sign-in and role-grouped navigation."""
 import base64
+import importlib
 import sys
 from pathlib import Path
 
@@ -7,10 +8,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import streamlit as st
 
+import frontend.styles.theme as _theme_mod
 from frontend.components.api_client import APIError, DataShieldClient
 from frontend.components.auth_guard import LOGO_PATH, render_sidebar_session
 from frontend.components.ui import render_kpi_card, render_page_header, render_section_header
-from frontend.styles.theme import inject_login_theme
+
+if not hasattr(_theme_mod, "inject_login_theme"):
+    importlib.reload(_theme_mod)
+inject_login_theme = _theme_mod.inject_login_theme
 
 PAGE_ICON = str(LOGO_PATH) if Path(LOGO_PATH).exists() else "🛡️"
 
