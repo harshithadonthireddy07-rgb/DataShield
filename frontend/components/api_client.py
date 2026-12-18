@@ -50,7 +50,7 @@ class DataShieldClient:
     def _request(self, method: str, path: str, **kwargs: Any) -> Any:
         url = f"{self.base_url}{path}"
         try:
-            with httpx.Client(timeout=15.0) as client:
+            with httpx.Client(timeout=60.0) as client:
                 resp = client.request(method, url, headers=self._headers(), **kwargs)
         except httpx.RequestError as exc:
             raise APIError(503, f"Cannot reach DataShield backend at {self.base_url}.") from exc

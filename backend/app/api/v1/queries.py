@@ -1,5 +1,7 @@
 """API router for pre-approved templates and secure masked query execution."""
 
+import os
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -19,6 +21,32 @@ from backend.app.services.query_executor import execute_gateway_query, list_quer
 from backend.app.services.sql_validator import SQLValidationError
 
 router = APIRouter(prefix="/api/v1/queries", tags=["queries"])
+
+
+def _resolve_default_source(db: Session) -> DataSource | None:
+    """Select the default enabled data source, preferring PostgreSQL when configured."""
+    enabled_sources = (
+        db.query(DataSource)
+        .filter(DataSource.enabled.is_(True))
+        .order_by(DataSource.id.asc())
+        .all()
+    )
+    if not enabled_sources:
+        return None
+
+    settings = get_settings()
+    postgres_configured = bool(
+        os.getenv("POSTGRES_TARGET_DATABASE_URL") or settings.postgres_target_database_url
+    )
+    if postgres_configured:
+        for src in enabled_sources:
+            if src.name == "saffron_bank_postgres":
+                return src
+
+    for src in enabled_sources:
+        if src.name == "saffron_bank_sqlite":
+            return src
+    return enabled_sources[0]
 
 
 @router.get("/templates", response_model=list[QueryTemplateRead])
@@ -48,12 +76,7 @@ def execute_query(
     if payload.source_id is not None:
         source = get_source_by_id(db, payload.source_id)
     else:
-        source = (
-            db.query(DataSource)
-            .filter(DataSource.enabled.is_(True))
-            .order_by(DataSource.id.asc())
-            .first()
-        )
+        source = _resolve_default_source(db)
 
     if source is None:
         raise HTTPException(
