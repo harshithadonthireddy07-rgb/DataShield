@@ -2,10 +2,17 @@
 
 **ZENITH 2K26 · Problem Statement `BFSI-01` · Team Ignite (`ZE26B12`, MLR Institute of Technology)**
 
-- **Live Demo (Streamlit Cloud):** https://datashield4all.streamlit.app/
+- **Live Demo:** [DataShield on Streamlit Cloud](https://datashield4all.streamlit.app/)
 - **Architecture:** Streamlit Thin Client + FastAPI Security Gateway + Read-Only Target DB (SQLite / PostgreSQL) + Metadata DB
 
 ---
+
+## Project Contributors
+
+DataShield was developed collaboratively by the hackathon team. Project contributors:
+
+- [Harshitha Donthireddy](https://github.com/harshithadonthireddy07-rgb)
+- [Siri Chandana](https://github.com/siri-004)
 
 ## 1. What DataShield Does & Problem It Solves
 
@@ -121,16 +128,11 @@ Copy `.env.example` to `.env` before running:
    python -m venv .venv
    .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
    ```
-2. **Seed pre-saved demo accounts & baseline policies:**
+2. **Create local demo accounts and baseline policies:**
    ```powershell
    .\.venv\Scripts\python.exe -m scripts.seed_demo
    ```
-   | Role | Username | Password |
-   | :--- | :--- | :--- |
-   | **Admin** | `admin_demo` | `Admin@123` |
-   | **Support** | `support_demo` | `Support@123` |
-   | **Analyst** | `analyst_demo` | `Analyst@123` |
-   | **Auditor** | `auditor_demo` | `Auditor@123` |
+   The script seeds the documented demo roles for local development. Use demo credentials only locally; never reuse them for real accounts or deploy them to a public service.
 3. **Start FastAPI backend & Streamlit frontend (2 terminals):**
    ```powershell
    # Terminal 1 — FastAPI Security Gateway (http://127.0.0.1:8000)
@@ -152,13 +154,13 @@ Copy `.env.example` to `.env` before running:
 
 ## 4. How to Run Tests
 
-Run the linter and full automated test suite (unit, integration, and security tests):
+Run the linter and full automated test suite (unit, integration, and security tests). For the documented test plan and results, see [Test Plan and Results](docs/06-testing/TEST_PLAN_AND_RESULTS.md).
 ```powershell
 .\.venv\Scripts\python.exe -m ruff check .
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-### Test Suite Coverage (`92 passed`)
+### Test Suite Coverage
 - **`tests/unit/`:** Classifier rules, masking functions & `NULL`/edge cases, deny-wins policy engine, frontend DB-isolation & navigation guards, idempotent demo seeding.
 - **`tests/integration/`:** Read-only target DB enforcement, discovery scan & review API, Argon2id/JWT auth & RBAC, atomic write+audit rollback, end-to-end query gateway, and SQLite/PostgreSQL parity (`test_postgres_parity.py`).
 - **`tests/security/`:** SQLGlot bypass rejection (`INSERT`/`UPDATE`/`DELETE`/DDL, stacked queries, `SELECT *`, CTEs, subqueries, `UNION`), `WHERE`/`ORDER BY`/`GROUP BY` existence-inference blocking, precision/recall (`>= 90%`), zero raw PII in audit logs, and latency checks.
